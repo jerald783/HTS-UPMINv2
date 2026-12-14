@@ -1,0 +1,1112 @@
+<app-ito-headers class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-100 shadow-xs"></app-ito-headers>
+
+<div class="dashboard-wrapper min-h-screen bg-[#f8fafc] px-3.5 sm:px-6 md:px-8 pb-12 pt-16 md:pt-20 max-w-[1400px] mx-auto space-y-5 sm:space-y-6 antialiased">
+  
+  <!-- Header Card with Cross-Platform Navigation Tabs -->
+  <header class="bg-white/90 backdrop-blur-md rounded-2xl p-3.5 sm:px-6 sm:py-4 border-1 border-gray-300/80 shadow-xs flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3.5 shrink-0 max-w-full overflow-hidden">
+    <!-- Title Section -->
+    <div class="shrink-0 min-w-0">
+      <h1 class="text-base sm:text-xl text-[#7b1113] font-bold tracking-tight truncate">
+        Analytics Dashboard
+      </h1>
+      <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 truncate">
+        Overview of active system operations, metrics, and incoming requests
+      </p>
+    </div>
+
+    <!-- Mobile Navigation (<768px): Custom Styled Select Dropdown -->
+    <div class="relative md:hidden w-full min-w-0">
+      <select
+        [(ngModel)]="selectedStatType"
+        (change)="onTabChange()"
+        class="w-full h-10 py-2 pl-3.5 pr-9 bg-slate-100/90 rounded-xl border-1 border-gray-300 text-xs font-semibold text-slate-800 appearance-none focus:outline-none focus:ring-2 focus:ring-[#7b1113]/20 focus:border-[#7b1113] transition-all cursor-pointer truncate"
+      >
+        <option value="ticket">Ticket Stats</option>
+        <option value="zoom">Zoom Stats</option>
+        <option value="pms">PMS Stats</option>
+      </select>
+      <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500 flex items-center justify-center">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Tablet & Desktop Navigation (≥768px): Segmented Pills -->
+    <div class="hidden md:flex w-full xl:w-auto overflow-x-auto bg-gray-300 p-1 rounded-xl border-1 border-gray-300 gap-1 shrink-0 scrollbar-none touch-pan-x min-w-0">
+      <button 
+        type="button"
+        (click)="setStatType('ticket')"
+        [class.bg-white]="selectedStatType === 'ticket'"
+        [class.text-gray-900]="selectedStatType === 'ticket'"
+        [class.shadow-xs]="selectedStatType === 'ticket'"
+        class="flex-1 xl:flex-initial text-center px-4 py-2 rounded-lg text-xs font-semibold text-gray-500 transition-all duration-200 cursor-pointer select-none whitespace-nowrap shrink-0"
+      >
+        Ticket Stats
+      </button>
+
+      <button 
+        type="button"
+        (click)="setStatType('zoom')"
+        [class.bg-white]="selectedStatType === 'zoom'"
+        [class.text-gray-900]="selectedStatType === 'zoom'"
+        [class.shadow-xs]="selectedStatType === 'zoom'"
+        class="flex-1 xl:flex-initial text-center px-4 py-2 rounded-lg text-xs font-semibold text-gray-500 transition-all duration-200 cursor-pointer select-none whitespace-nowrap shrink-0"
+      >
+        Zoom Stats
+      </button>
+
+      <button 
+        type="button"
+        (click)="setStatType('pms')"
+        [class.bg-white]="selectedStatType === 'pms'"
+        [class.text-gray-900]="selectedStatType === 'pms'"
+        [class.shadow-xs]="selectedStatType === 'pms'"
+        class="flex-1 xl:flex-initial text-center px-4 py-2 rounded-lg text-xs font-semibold text-gray-500 transition-all duration-200 cursor-pointer select-none whitespace-nowrap shrink-0"
+      >
+        PMS Stats
+      </button>
+    </div>
+  </header>
+
+  <!-- Ticket KPI Cards -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6" *ngIf="selectedStatType === 'ticket'">
+    <div class="relative bg-white rounded-2xl p-4 sm:p-6 pl-5 sm:pl-8 shadow-xs border-1 border-gray-300/80 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <div class="absolute left-0 top-0 bottom-0 w-[5px] bg-[#2563eb] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-[13px] text-gray-400 font-medium tracking-wide mb-1 sm:mb-2 truncate">Total Tickets</div>
+      <div class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ totalTickets }}</div>
+    </div>
+
+    <div class="relative bg-white rounded-2xl p-4 sm:p-6 pl-5 sm:pl-8 shadow-xs border-1 border-gray-300/80 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <div class="absolute left-0 top-0 bottom-0 w-[5px] bg-[#10b981] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-[13px] text-gray-400 font-medium tracking-wide mb-1 sm:mb-2 truncate">Resolved</div>
+      <div class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ resolvedTickets }}</div>
+    </div>
+
+    <div class="relative bg-white rounded-2xl p-4 sm:p-6 pl-5 sm:pl-8 shadow-xs border-1 border-gray-300/80 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <div class="absolute left-0 top-0 bottom-0 w-[5px] bg-[#f59e0b] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-[13px] text-gray-400 font-medium tracking-wide mb-1 sm:mb-2 truncate">Pending</div>
+      <div class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ pendingTickets }}</div>
+    </div>
+
+    <div class="relative bg-white rounded-2xl p-4 sm:p-6 pl-5 sm:pl-8 shadow-xs border-1 border-gray-300/80 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <div class="absolute left-0 top-0 bottom-0 w-[5px] bg-[#ef4444] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-[13px] text-gray-400 font-medium tracking-wide mb-1 sm:mb-2 truncate">Overdue</div>
+      <div class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ overdueTickets }}</div>
+    </div>
+  </div>
+
+  <!-- Zoom KPI Cards -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6" *ngIf="selectedStatType === 'zoom'">
+    <div class="relative bg-white rounded-2xl p-4 sm:p-6 pl-5 sm:pl-8 shadow-xs border-1 border-gray-300/80 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <div class="absolute left-0 top-0 bottom-0 w-[5px] bg-[#2563eb] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-[13px] text-gray-400 font-medium tracking-wide mb-1 sm:mb-2 truncate">Created</div>
+      <div class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ totalZoomCreated }}</div>
+    </div>
+
+    <div class="relative bg-white rounded-2xl p-4 sm:p-6 pl-5 sm:pl-8 shadow-xs border-1 border-gray-300/80 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <div class="absolute left-0 top-0 bottom-0 w-[5px] bg-[#f59e0b] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-[13px] text-gray-400 font-medium tracking-wide mb-1 sm:mb-2 truncate">Pending</div>
+      <div class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ zoomPending }}</div>
+    </div>
+
+    <div class="relative bg-white rounded-2xl p-4 sm:p-6 pl-5 sm:pl-8 shadow-xs border-1 border-gray-300/80 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <div class="absolute left-0 top-0 bottom-0 w-[5px] bg-[#10b981] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-[13px] text-gray-400 font-medium tracking-wide mb-1 sm:mb-2 truncate">Approved</div>
+      <div class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ zoomApproved }}</div>
+    </div>
+
+    <div class="relative bg-white rounded-2xl p-4 sm:p-6 pl-5 sm:pl-8 shadow-xs border-1 border-gray-300/80 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <div class="absolute left-0 top-0 bottom-0 w-[5px] bg-[#ef4444] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-[13px] text-gray-400 font-medium tracking-wide mb-1 sm:mb-2 truncate">Rejected</div>
+      <div class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ zoomRejected }}</div>
+    </div>
+  </div>
+
+  <!-- PMS Request KPI Cards -->
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4" *ngIf="selectedStatType === 'pms'">
+    <div class="relative bg-white rounded-2xl p-4 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300/80 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <div class="absolute left-0 top-0 bottom-0 w-[5px] bg-[#2563eb] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium tracking-wide mb-1 truncate">Total Requests</div>
+      <div class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ totalPmsRequests }}</div>
+    </div>
+
+    <div class="relative bg-white rounded-2xl p-4 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300/80 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <div class="absolute left-0 top-0 bottom-0 w-[5px] bg-[#f59e0b] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium tracking-wide mb-1 truncate">Pending</div>
+      <div class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ pmsPending }}</div>
+    </div>
+
+    <div class="relative bg-white rounded-2xl p-4 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300/80 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <div class="absolute left-0 top-0 bottom-0 w-[5px] bg-[#0ea5e9] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium tracking-wide mb-1 truncate">Approved</div>
+      <div class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ pmsApproved }}</div>
+    </div>
+
+    <div class="relative bg-white rounded-2xl p-4 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300/80 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <div class="absolute left-0 top-0 bottom-0 w-[5px] bg-[#6366f1] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium tracking-wide mb-1 truncate">In Progress</div>
+      <div class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ pmsInProgress }}</div>
+    </div>
+
+    <div class="relative bg-white rounded-2xl p-4 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300/80 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <div class="absolute left-0 top-0 bottom-0 w-[5px] bg-[#10b981] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium tracking-wide mb-1 truncate">Completed</div>
+      <div class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ pmsCompleted }}</div>
+    </div>
+
+    <div class="relative bg-white rounded-2xl p-4 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300/80 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <div class="absolute left-0 top-0 bottom-0 w-[5px] bg-[#ef4444] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium tracking-wide mb-1 truncate">Rejected / Cancelled</div>
+      <div class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ pmsRejectedCancelled }}</div>
+    </div>
+  </div>
+
+  <!-- Mobile Filters Toggle Button -->
+  <div class="md:hidden">
+    <button 
+      type="button"
+      class="w-full h-10 px-4 rounded-xl font-semibold text-xs text-white bg-[#7b1113] shadow-xs active:scale-[0.98] transition-all flex items-center justify-center gap-2" 
+      (click)="showFilters = !showFilters"
+    >
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+      </svg>
+      <span>{{ showFilters ? 'Hide Search Filters' : 'Toggle Search Filters' }}</span>
+    </button>
+  </div>
+
+  <!-- Upgraded Filter Parameters Panel -->
+  <div
+    class="bg-white rounded-2xl border-1 border-gray-300/80 shadow-xs transition-all duration-300 p-4 sm:p-5 overflow-hidden"
+    [ngClass]="showFilters ? 'block' : 'hidden md:block'"
+  >
+    <!-- Top Bar: Filter Header & Quick Range Presets -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-gray-300">
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4 text-slate-400 hidden md:inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+        </svg>
+        <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">
+          Filter Parameters
+        </h3>
+      </div>
+
+      <!-- Quick Date Presets -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none touch-pan-x">
+        <span class="text-[11px] font-semibold text-slate-400 mr-1 hidden lg:inline">Presets:</span>
+        <button 
+          (click)="setPreset('7d')" 
+          type="button" 
+          [ngClass]="activePreset === '7d' ? 'bg-[#7b1113] text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'"
+          class="px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer border-1 border-slate-300"
+        >Last 7D</button>
+        <button 
+          (click)="setPreset('30d')" 
+          type="button" 
+          [ngClass]="activePreset === '30d' ? 'bg-[#7b1113] text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'"
+          class="px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer border-1 border-slate-300"
+        >Last 30D</button>
+        <button 
+          (click)="setPreset('thisMonth')" 
+          type="button" 
+          [ngClass]="activePreset === 'thisMonth' ? 'bg-[#7b1113] text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'"
+          class="px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer border-1 border-slate-300"
+        >This Month</button>
+        <button 
+          (click)="setPreset('ytd')" 
+          type="button" 
+          [ngClass]="activePreset === 'ytd' ? 'bg-[#7b1113] text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'"
+          class="px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer border-1 border-gray-300"
+        >YTD</button>
+      </div>
+    </div>
+
+    <!-- Inputs Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-12 gap-3.5 items-end">
+      <!-- From Date -->
+      <div class="xl:col-span-3 flex flex-col space-y-1">
+        <label class="text-[11px] font-semibold text-slate-500">From Date</label>
+        <input
+          type="date"
+          [(ngModel)]="fromDate"
+          class="w-full py-2 px-3 rounded-xl border-1 border-gray-300 text-xs bg-slate-50 font-medium text-slate-700 focus:border-[#7b1113] focus:bg-white focus:ring-2 focus:ring-[#7b1113]/20 focus:outline-none transition-all"
+        />
+      </div>
+
+      <!-- To Date -->
+      <div class="xl:col-span-3 flex flex-col space-y-1">
+        <label class="text-[11px] font-semibold text-slate-500">To Date</label>
+        <input
+          type="date"
+          [(ngModel)]="toDate"
+          class="w-full py-2 px-3 rounded-xl border-1 border-gray-300 text-xs bg-slate-50 font-medium text-slate-700 focus:border-[#7b1113] focus:bg-white focus:ring-2 focus:ring-[#7b1113]/20 focus:outline-none transition-all"
+        />
+      </div>
+
+      <!-- Year -->
+      <div class="sm:col-span-2 lg:col-span-1 xl:col-span-2 flex flex-col space-y-1">
+        <label class="text-[11px] font-semibold text-slate-500">Year</label>
+        <select
+          [(ngModel)]="selectedYear"
+          (change)="onYearChange()"
+          class="w-full py-2 px-3 rounded-xl border-1 border-gray-300 text-xs bg-slate-50 font-medium text-slate-700 focus:border-[#7b1113] focus:bg-white focus:ring-2 focus:ring-[#7b1113]/20 focus:outline-none transition-all cursor-pointer"
+        >
+          <option *ngFor="let y of availableYears" [value]="y">{{ y }}</option>
+        </select>
+      </div>
+
+      <!-- Buttons -->
+      <div class="sm:col-span-2 lg:col-span-2 xl:col-span-4 flex items-center gap-1.5 sm:gap-2 pt-2 xl:pt-0">
+        <button
+          type="button"
+          class="flex-1 min-w-0 py-2 px-2.5 sm:px-3 rounded-xl font-semibold text-[11px] sm:text-xs transition-all bg-[#014421] hover:bg-[#014421] text-white shadow-xs active:scale-95 flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+          (click)="applyFilters()"
+        >
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <span class="truncate">Apply</span>
+        </button>
+
+        <button
+          type="button"
+          class="border-1 border-gray-400 py-2 px-2.5 sm:px-3 rounded-xl font-semibold text-[11px] sm:text-xs text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all active:scale-95 flex items-center justify-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+          (click)="resetFilters()"
+          title="Reset Filters"
+        >
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          <span>Reset</span>
+        </button>
+
+        <button
+          type="button"
+          class="py-2 px-2.5 sm:px-3 rounded-xl font-semibold text-[11px] sm:text-xs transition-all bg-[#1E4D2B] hover:bg-[#1E4D2B] text-white shadow-xs active:scale-95 flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+          (click)="exportToExcel()"
+        >
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          <span>Export</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart Display Container -->
+  <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-xs border border-gray-300/80">
+    <div class="mb-4 sm:mb-6 flex items-center justify-between border-b border-gray-300 pb-3.5">
+      <h3 class="text-sm sm:text-base font-bold text-gray-800 tracking-tight">
+        Metrics Performance ({{
+          selectedStatType === 'ticket'
+            ? 'Ticket Statistics'
+            : selectedStatType === 'zoom'
+              ? 'Zoom Statistics'
+              : 'PMS Request Statistics'
+        }})
+      </h3>
+    </div>
+
+    <!-- Ticket Chart Container -->
+    <div class="h-[280px] sm:h-[340px] md:h-[460px] w-full" *ngIf="selectedStatType === 'ticket'">
+      <canvas id="ticketChart" class="w-full h-full"></canvas>
+    </div>
+
+    <!-- Zoom Chart Container -->
+    <div class="h-[280px] sm:h-[340px] md:h-[460px] w-full" *ngIf="selectedStatType === 'zoom'">
+      <canvas id="zoomChart" class="w-full h-full"></canvas>
+    </div>
+
+    <!-- PMS Chart Container -->
+    <div class="h-[280px] sm:h-[340px] md:h-[460px] w-full" *ngIf="selectedStatType === 'pms'">
+      <canvas id="pmsChart" class="w-full h-full"></canvas>
+    </div>
+  </div>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+import { Component, OnDestroy, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Chart, registerables } from 'chart.js';
+import * as XLSX from 'xlsx';
+import { saveAs } from 'file-saver';
+import { TicketService } from '../../../../services/UserServices/ticket.service';
+import { AdmZoomScheduleService } from '../../../../services/UserServices/zoom-schedule.service';
+import { PmsRequest, PmsService } from '../../../../services/UserServices/pms.service';
+
+Chart.register(...registerables);
+
+interface TicketStat {
+  year: number;
+  month: number;
+  day?: number;
+  created: number;
+  closed: number;
+  reopened: number;
+  assigned: number;
+  overdue: number;
+}
+
+interface ZoomStat {
+  year: number;
+  month: number;
+  day?: number;
+  total: number;
+  pending: number;
+  approved: number;
+  rejected: number;
+}
+
+const chartBackgroundPlugin = {
+  id: 'customCanvasBackgroundColor',
+  beforeDraw: (chart: any) => {
+    const { ctx, chartArea } = chart;
+    if (!chartArea) return;
+
+    ctx.save();
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(
+      chartArea.left,
+      chartArea.top,
+      chartArea.width,
+      chartArea.height * 0.5
+    );
+
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(
+      chartArea.left,
+      chartArea.top + chartArea.height * 0.5,
+      chartArea.width,
+      chartArea.height * 0.5
+    );
+    ctx.restore();
+  }
+};
+
+@Component({
+  selector: 'app-ito-dashboard',
+  standalone: false,
+  templateUrl: './ito-dashboard.component.html',
+  styleUrl: './ito-dashboard.component.scss',
+})
+export class ItoDashboardComponent implements OnInit, OnDestroy {
+  chart?: Chart;
+
+  months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+
+  selectedStatType: 'ticket' | 'zoom' | 'pms' = 'ticket';
+  selectedYear = new Date().getFullYear();
+  availableYears: number[] = [];
+  allYears: number[] = [];
+
+  showFilters = false;
+  fromDate = '';
+  toDate = '';
+  activePreset = '';
+
+  /* Ticket Data & KPI */
+  allData: TicketStat[] = [];
+  totalTickets = 0;
+  resolvedTickets = 0;
+  pendingTickets = 0;
+  overdueTickets = 0;
+
+  /* Zoom Data & KPI */
+  zoomData: ZoomStat[] = [];
+  totalZoomCreated = 0;
+  zoomPending = 0;
+  zoomApproved = 0;
+  zoomRejected = 0;
+
+
+  allPmsRequests: PmsRequest[] = [];
+totalPmsRequests = 0;
+pmsPending = 0;
+pmsApproved = 0;
+pmsInProgress = 0;
+pmsCompleted = 0;
+pmsRejectedCancelled = 0;
+pmsChartInstance: Chart | null = null;
+  constructor(
+    private ticketService: TicketService,
+    private zoomService: AdmZoomScheduleService,
+    private cdr: ChangeDetectorRef,
+    private pmsService: PmsService
+  ) {}
+
+  ngOnInit() {
+    this.loadAllYears();
+    this.loadData();
+  }
+
+  ngOnDestroy() {
+    this.destroyChart();
+  }
+
+  setStatType(type: 'ticket' | 'zoom' | 'pms'): void {
+    if (this.selectedStatType !== type) {
+      this.selectedStatType = type;
+      this.loadData();
+    }
+  }
+
+  onTabChange(): void {
+    this.loadData();
+  }
+loadPmsStats(): void {
+  this.pmsService.getAllRequests().subscribe({
+    next: (data) => {
+      this.allPmsRequests = data;
+      this.calculatePmsMetrics();
+    }
+  });
+}
+calculatePmsMetrics(): void {
+  const filtered = this.allPmsRequests.filter((req) => {
+    const rawDate = req.PreferredDateTime || req.DateRequested;
+    if (!rawDate) return true;
+
+    const d = new Date(rawDate);
+    if (isNaN(d.getTime())) return true;
+
+    if (this.selectedYear && d.getFullYear() !== Number(this.selectedYear)) {
+      return false;
+    }
+    if (this.fromDate && d < new Date(this.fromDate + 'T00:00:00')) {
+      return false;
+    }
+    if (this.toDate && d > new Date(this.toDate + 'T23:59:59')) {
+      return false;
+    }
+    return true;
+  });
+
+  this.totalPmsRequests = filtered.length;
+  this.pmsPending = filtered.filter((r) => (r.Status || 'Pending').toLowerCase() === 'pending').length;
+  this.pmsApproved = filtered.filter((r) => (r.Status || '').toLowerCase() === 'approved').length;
+  this.pmsInProgress = filtered.filter((r) => (r.Status || '').toLowerCase() === 'in progress').length;
+  this.pmsCompleted = filtered.filter((r) => (r.Status || '').toLowerCase() === 'completed').length;
+  this.pmsRejectedCancelled = filtered.filter((r) => {
+    const st = (r.Status || '').toLowerCase();
+    return st === 'rejected' || st === 'cancelled';
+  }).length;
+
+  if (this.selectedStatType === 'pms') {
+    setTimeout(() => this.renderPmsChart(), 0);
+  }
+}
+
+renderPmsChart(): void {
+    const canvas = document.getElementById('pmsChart') as HTMLCanvasElement;
+    if (!canvas) {
+      console.warn('pmsChart canvas not found in DOM');
+      return;
+    }
+
+    const existing = Chart.getChart(canvas);
+    if (existing) {
+      existing.destroy();
+    }
+    if (this.pmsChartInstance) {
+      this.pmsChartInstance.destroy();
+    }
+
+    this.pmsChartInstance = new Chart(canvas, {
+      type: 'bar',
+      data: {
+        labels: ['Pending', 'Approved', 'In Progress', 'Completed', 'Rejected / Cancelled'],
+        datasets: [
+          {
+            label: 'PMS Requests',
+            data: [
+              this.pmsPending,
+              this.pmsApproved,
+              this.pmsInProgress,
+              this.pmsCompleted,
+              this.pmsRejectedCancelled,
+            ],
+            backgroundColor: ['#f59e0b', '#0ea5e9', '#6366f1', '#10b981', '#ef4444'],
+            borderRadius: 8,
+            maxBarThickness: 60,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { precision: 0 },
+          },
+        },
+      },
+    });
+  }
+
+  
+  loadAllYears(): void {
+    this.ticketService
+      .getTicketStats()
+      .subscribe({
+        next: (data: any[]) => {
+          this.allYears = [...new Set(data.map((d) => +d.Year))].sort(
+            (a, b) => b - a,
+          );
+          this.availableYears = this.allYears;
+
+          if (!this.availableYears.includes(this.selectedYear) && this.availableYears.length > 0) {
+            this.selectedYear = this.availableYears[0];
+          }
+        },
+        error: (err) => console.error(err),
+      });
+  }
+
+  private processTicketData(data: any[]): void {
+    this.allData = data.map((d) => ({
+      year: +d.Year,
+      month: +d.Month,
+      day: +d.Day || +d.DayOfMonth || 1,
+      created: +d.Created || 0,
+      closed: +d.Closed || 0,
+      reopened: +d.TotalReopenEvents || 0,
+      assigned: +d.Assigned || 0,
+      overdue: +d.Overdue || 0,
+    }));
+
+    const dataYears = [...new Set(this.allData.map((d) => d.year))];
+
+    if (!dataYears.includes(this.selectedYear) && dataYears.length > 0) {
+      this.selectedYear = dataYears[0];
+    }
+
+    this.updateTicketDashboardDaily(this.selectedYear);
+  }
+
+  private processZoomData(data: any[]): void {
+    this.zoomData = data.map((d) => ({
+      year: +d.Year,
+      month: +d.Month,
+      day: +d.Day || +d.DayOfMonth || 1,
+      total: +d.Total || 0,
+      pending: +d.Pending || 0,
+      approved: +d.Approved || 0,
+      rejected: +d.Rejected || 0,
+    }));
+
+    const dataYears = [...new Set(this.zoomData.map((d) => d.year))];
+
+    if (!dataYears.includes(this.selectedYear) && dataYears.length > 0) {
+      this.selectedYear = dataYears[0];
+    }
+
+    this.updateZoomDashboardDaily(this.selectedYear);
+  }
+
+  onYearChange(): void {
+    this.fromDate = `${this.selectedYear}-01-01`;
+    this.toDate = `${this.selectedYear}-12-31`;
+    this.activePreset = '';
+    this.loadData();
+  }
+
+  applyFilters(): void {
+    this.loadData();
+  }
+
+  resetFilters(): void {
+    this.fromDate = '';
+    this.toDate = '';
+    this.activePreset = '';
+    this.selectedYear = new Date().getFullYear();
+    this.loadData();
+  }
+
+  setPreset(presetKey: string): void {
+    const today = new Date();
+    let start = new Date();
+    let end = new Date();
+
+    switch (presetKey) {
+      case '7d':
+        start.setDate(today.getDate() - 7);
+        break;
+      case '30d':
+        start.setDate(today.getDate() - 30);
+        break;
+      case 'thisMonth':
+        start = new Date(today.getFullYear(), today.getMonth(), 1);
+        break;
+      case 'ytd':
+        start = new Date(today.getFullYear(), 0, 1);
+        break;
+    }
+
+    this.fromDate = this.formatDateToString(start);
+    this.toDate = this.formatDateToString(end);
+    this.selectedYear = today.getFullYear();
+    this.activePreset = presetKey;
+
+    this.applyFilters();
+  }
+
+  private formatDateToString(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  private updateTicketDashboardDaily(year: number): void {
+    const filtered = this.allData.filter((d) => d.year === year);
+    const dailyMap: { [date: string]: any } = {};
+
+    filtered.forEach((d) => {
+      const monthStr = String(d.month).padStart(2, '0');
+      const dayStr = String(d.day || 1).padStart(2, '0');
+      const dateKey = `${monthStr}-${dayStr}-${year}`;
+
+      if (!dailyMap[dateKey]) {
+        dailyMap[dateKey] = { created: 0, closed: 0, reopened: 0, assigned: 0, overdue: 0 };
+      }
+      dailyMap[dateKey].created += d.created;
+      dailyMap[dateKey].closed += d.closed;
+      dailyMap[dateKey].reopened += d.reopened;
+      dailyMap[dateKey].assigned += d.assigned;
+      dailyMap[dateKey].overdue += d.overdue;
+    });
+
+    const dates = Object.keys(dailyMap);
+    const createdArr = dates.map((date) => dailyMap[date].created);
+    const closedArr = dates.map((date) => dailyMap[date].closed);
+    const reopenedArr = dates.map((date) => dailyMap[date].reopened);
+    const assignedArr = dates.map((date) => dailyMap[date].assigned);
+    const overdueArr = dates.map((date) => dailyMap[date].overdue);
+
+    this.totalTickets = createdArr.reduce((a, b) => a + b, 0);
+    this.resolvedTickets = closedArr.reduce((a, b) => a + b, 0);
+    this.pendingTickets = Math.max(this.totalTickets - this.resolvedTickets, 0);
+    this.overdueTickets = overdueArr.reduce((a, b) => a + b, 0);
+
+    this.cdr.detectChanges();
+    setTimeout(() => {
+      this.renderDailyTicketChart(year, dates, {
+        created: createdArr,
+        closed: closedArr,
+        reopened: reopenedArr,
+        assigned: assignedArr,
+        overdue: overdueArr,
+      });
+    }, 0);
+  }
+
+  private updateZoomDashboardDaily(year: number): void {
+    const filtered = this.zoomData.filter((d) => d.year === year);
+    const dailyMap: { [date: string]: any } = {};
+
+    filtered.forEach((d) => {
+      const monthStr = String(d.month).padStart(2, '0');
+      const dayStr = String(d.day || 1).padStart(2, '0');
+      const dateKey = `${monthStr}-${dayStr}-${year}`;
+
+      if (!dailyMap[dateKey]) {
+        dailyMap[dateKey] = { created: 0, pending: 0, approved: 0, rejected: 0 };
+      }
+      dailyMap[dateKey].created += d.total;
+      dailyMap[dateKey].pending += d.pending;
+      dailyMap[dateKey].approved += d.approved;
+      dailyMap[dateKey].rejected += d.rejected;
+    });
+
+    const dates = Object.keys(dailyMap);
+    const createdArr = dates.map((date) => dailyMap[date].created);
+    const pendingArr = dates.map((date) => dailyMap[date].pending);
+    const approvedArr = dates.map((date) => dailyMap[date].approved);
+    const rejectedArr = dates.map((date) => dailyMap[date].rejected);
+
+    this.totalZoomCreated = createdArr.reduce((a, b) => a + b, 0);
+    this.zoomPending = pendingArr.reduce((a, b) => a + b, 0);
+    this.zoomApproved = approvedArr.reduce((a, b) => a + b, 0);
+    this.zoomRejected = rejectedArr.reduce((a, b) => a + b, 0);
+
+    this.cdr.detectChanges();
+    setTimeout(() => {
+      this.renderDailyZoomChart(year, dates, {
+        created: createdArr,
+        pending: pendingArr,
+        approved: approvedArr,
+        rejected: rejectedArr,
+      });
+    }, 0);
+  }
+
+  private renderDailyTicketChart(year: number, labels: string[], series: any): void {
+    this.destroyChart();
+
+    const canvas = document.getElementById('ticketChart') as HTMLCanvasElement;
+    if (!canvas) return;
+
+    this.chart = new Chart(canvas, {
+      type: 'line',
+      plugins: [chartBackgroundPlugin],
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Created',
+            data: series.created,
+            borderColor: '#2563eb',
+            backgroundColor: '#2563eb',
+            tension: 0,
+            borderWidth: 1.5,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+          },
+          {
+            label: 'Closed',
+            data: series.closed,
+            borderColor: '#10b981',
+            backgroundColor: '#10b981',
+            tension: 0,
+            borderWidth: 1.5,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+          },
+          {
+            label: 'Reopened',
+            data: series.reopened,
+            borderColor: '#ef4444',
+            backgroundColor: '#ef4444',
+            tension: 0,
+            borderWidth: 1.5,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+          },
+          {
+            label: 'Assigned',
+            data: series.assigned,
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            tension: 0,
+            borderWidth: 1.5,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+          },
+          {
+            label: 'Overdue',
+            data: series.overdue,
+            borderColor: '#8b5cf6',
+            backgroundColor: '#8b5cf6',
+            tension: 0,
+            borderWidth: 1.5,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              usePointStyle: true,
+              pointStyle: 'circle',
+              boxWidth: 10,
+              boxHeight: 10,
+              color: '#334155',
+              font: { size: 12 },
+              padding: 16
+            },
+          },
+          title: {
+            display: true,
+            text: `Daily Ticket Statistics (${year})`,
+            font: { size: 15, weight: 'bold' },
+          },
+          tooltip: { backgroundColor: '#111827' },
+             datalabels: {
+            color: '#ffffff',
+            font: {size: 8 },
+          },
+        },
+        scales: {
+    x: {
+      grid: { 
+        color: '#cbd5e1', // Darker grid color (was #e2e8f0)
+        lineWidth: 1 
+      },
+      ticks: { color: '#1e293b', font: { size: 11 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 10 },
+    },
+    y: {
+      beginAtZero: true,
+      grid: { 
+        color: '#cbd5e1', // Darker grid color (was #e2e8f0)
+        lineWidth: 1 
+      },
+      ticks: { color: '#1e293b', font: { size: 11 }, precision: 0 },
+    },
+  },
+      },
+    });
+  }
+
+  private renderDailyZoomChart(year: number, labels: string[], series: any): void {
+    this.destroyChart();
+
+    const canvas = document.getElementById('zoomChart') as HTMLCanvasElement;
+    if (!canvas) return;
+
+    this.chart = new Chart(canvas, {
+      type: 'line',
+      plugins: [chartBackgroundPlugin],
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Created',
+            data: series.created,
+            borderColor: '#2563eb',
+            backgroundColor: '#2563eb',
+            tension: 0,
+            borderWidth: 1.5,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+          },
+          {
+            label: 'Pending',
+            data: series.pending,
+            borderColor: '#f59e0b',
+            backgroundColor: '#f59e0b',
+            tension: 0,
+            borderWidth: 1.5,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+          },
+          {
+            label: 'Approved',
+            data: series.approved,
+            borderColor: '#10b981',
+            backgroundColor: '#10b981',
+            tension: 0,
+            borderWidth: 1.5,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+          },
+          {
+            label: 'Rejected',
+            data: series.rejected,
+            borderColor: '#ef4444',
+            backgroundColor: '#ef4444',
+            tension: 0,
+            borderWidth: 1.5,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              usePointStyle: true,
+              pointStyle: 'circle',
+              boxWidth: 10,
+              boxHeight: 10,
+              color: '#334155',
+              font: { size: 12 },
+              padding: 16
+            },
+          },
+          title: {
+            display: true,
+            text: `Daily Zoom Statistics (${year})`,
+            font: { size: 15, weight: 'bold' },
+          },
+          tooltip: { backgroundColor: '#111827' },
+             datalabels: {
+            color: '#ffffff',
+            font: {size: 8 },
+          },
+        },
+        scales: {
+      x: {
+      grid: { 
+        color: '#cbd5e1', // Darker grid color (was #e2e8f0)
+        lineWidth: 1 
+      },
+      ticks: { color: '#1e293b', font: { size: 11 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 10 },
+    },
+    y: {
+      beginAtZero: true,
+      grid: { 
+        color: '#cbd5e1', // Darker grid color (was #e2e8f0)
+        lineWidth: 1 
+      },
+      ticks: { color: '#1e293b', font: { size: 11 }, precision: 0 },
+    },
+        },
+      },
+    });
+  }
+
+  exportToExcel(): void {
+    if (this.selectedStatType === 'ticket') {
+      const exportData = this.allData
+        .filter((d) => d.year === this.selectedYear)
+        .map((d) => ({
+          Year: d.year,
+          Month: this.months[d.month - 1],
+          Created: d.created,
+          Closed: d.closed,
+          'Reopened (Total Events)': d.reopened,
+          Assigned: d.assigned,
+          Overdue: d.overdue,
+        }));
+
+      if (!exportData.length) return;
+
+      const ws = XLSX.utils.json_to_sheet(exportData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Ticket Stats');
+
+      const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+      saveAs(
+        new Blob([buf], { type: 'application/octet-stream' }),
+        `Ticket_Stats_${this.selectedYear}.xlsx`,
+      );
+    } else {
+      const exportData = this.zoomData
+        .filter((d) => d.year === this.selectedYear)
+        .map((d) => ({
+          Year: d.year,
+          Month: this.months[d.month - 1],
+          Created: d.total,
+          Pending: d.pending,
+          Approved: d.approved,
+          Rejected: d.rejected,
+        }));
+
+      if (!exportData.length) return;
+
+      const ws = XLSX.utils.json_to_sheet(exportData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Zoom Stats');
+
+      const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+      saveAs(
+        new Blob([buf], { type: 'application/octet-stream' }),
+        `Zoom_Stats_${this.selectedYear}.xlsx`,
+      );
+    }
+  }
+
+  private destroyChart(): void {
+    if (this.chart) {
+      this.chart.destroy();
+      this.chart = undefined;
+    }
+  }
+
+loadData(): void {
+    this.destroyChart();
+
+    if (this.selectedStatType === 'ticket') {
+      this.ticketService.getTicketStats(this.fromDate, this.toDate).subscribe({
+        next: (data: any[]) => this.processTicketData(data),
+        error: (err) => console.error(err),
+      });
+    } else if (this.selectedStatType === 'zoom') {
+      this.zoomService.getZoomStats(this.fromDate, this.toDate).subscribe({
+        next: (data: any[]) => this.processZoomData(data),
+        error: (err) => console.error(err),
+      });
+    }
+      //  else if (this.selectedStatType === 'pms') {
+    //   this.pmsService.getAllRequests().subscribe({
+    //     next: (data: PmsRequest[]) => this.processPmsData(data),
+    //     error: (err) => console.error('Failed to load PMS stats:', err),
+    //   });
+    // }
+    else if (this.selectedStatType === 'pms') {
+      // Pass limit and offset to fetch a large enough batch for statistics processing
+      this.pmsService.getAllRequests(500, 0).subscribe({
+        next: (response) => {
+          // ✅ FIXED: Extract .data from the wrapper response object
+          const pmsData = response?.data || [];
+          this.processPmsData(pmsData);
+        },
+        error: (err) => console.error('Failed to load PMS stats:', err),
+      });
+    }
+  }
+  processPmsData(data: PmsRequest[]): void {
+    this.allPmsRequests = data || [];
+
+    const filtered = this.allPmsRequests.filter((req) => {
+      // Filter by DateRequested (when filed) so future scheduled PMS dates aren't hidden by "toDate = today"
+      const rawDate = req.DateRequested || req.PreferredDateTime;
+      if (!rawDate) return true;
+
+      const d = new Date(rawDate);
+      if (isNaN(d.getTime())) return true;
+
+      if (this.selectedYear && d.getFullYear() !== Number(this.selectedYear)) {
+        return false;
+      }
+      if (this.fromDate) {
+        const from = new Date(this.fromDate);
+        from.setHours(0, 0, 0, 0);
+        if (!isNaN(from.getTime()) && d < from) return false;
+      }
+      if (this.toDate) {
+        const to = new Date(this.toDate);
+        to.setHours(23, 59, 59, 999);
+        if (!isNaN(to.getTime()) && d > to) return false;
+      }
+      return true;
+    });this.totalPmsRequests = filtered.length;
+    this.pmsPending = filtered.filter((r) => (r.Status || 'Pending').toLowerCase() === 'pending').length;
+    this.pmsApproved = filtered.filter((r) => (r.Status || '').toLowerCase() === 'approved').length;
+    this.pmsInProgress = filtered.filter((r) => (r.Status || '').toLowerCase() === 'in progress').length;
+    this.pmsCompleted = filtered.filter((r) => (r.Status || '').toLowerCase() === 'completed').length;
+    this.pmsRejectedCancelled = filtered.filter((r) => {
+      const st = (r.Status || '').toLowerCase();
+      return st === 'rejected' || st === 'cancelled';
+    }).length;
+
+    // Wait for *ngIf="selectedStatType === 'pms'" to mount <canvas id="pmsChart">
+    setTimeout(() => this.renderPmsChart(), 50);
+  }
+
+
+  
+}

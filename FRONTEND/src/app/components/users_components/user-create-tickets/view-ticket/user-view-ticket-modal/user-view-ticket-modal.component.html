@@ -1,0 +1,169 @@
+
+<!-- Root container now spans the full width of the MatDialog container -->
+<div class="w-full flex flex-col font-['Roboto',_sans-serif]">
+  
+  <!-- Modal Header (Maroon Theme) -->
+  <div class="bg-[#800000] text-white flex justify-between items-center px-6 py-4 shrink-0">
+    <h4 class="flex items-center gap-2 font-semibold m-0 text-base tracking-wide">
+      <mat-icon class="!w-5 !h-5 flex items-center justify-center text-white">assignment</mat-icon>
+      Ticket #{{ data.TicketNumber }} Details
+    </h4>
+    <button 
+      type="button" 
+      class="border-none bg-transparent text-2xl text-white cursor-pointer leading-none hover:opacity-80 outline-none" 
+      (click)="close()"
+    >
+      &times;
+    </button>
+  </div>
+
+  <!-- Modal Content -->
+  <mat-dialog-content class="!p-6 !m-0 overflow-y-auto bg-white text-gray-700 space-y-5 text-sm">
+    
+    <!-- Status & Priority Banner -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-5 rounded-xl bg-gray-50 border-1 border-gray-300">
+      <div>
+        <div class="text-2xl font-bold tracking-tight text-gray-900">#{{ data.TicketNumber }}</div>
+        <div class="mt-1 text-sm font-medium text-gray-500">{{ data.HelpTopic }}</div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 sm:justify-end w-full sm:w-auto">
+        <!-- Current Status Badge -->
+        <span
+          class="inline-flex items-center px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider"
+          [ngClass]="{
+            'bg-blue-50 text-blue-700': data.CurrentStatus?.toLowerCase() === 'open' || data.CurrentStatus?.toLowerCase() === 'resolved',
+            'bg-amber-50 text-amber-700': data.CurrentStatus?.toLowerCase() === 'pending',
+            'bg-gray-100 text-gray-700': data.CurrentStatus?.toLowerCase() === 'closed'
+          }"
+        >
+          {{ data.CurrentStatus }}
+        </span>
+
+        <!-- Priority Level Badge -->
+        <span
+          class="inline-flex items-center px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider"
+          [ngClass]="{
+            'bg-green-50 text-green-700': data.PriorityLevel?.toLowerCase() === 'low',
+            'bg-orange-50 text-orange-700': data.PriorityLevel?.toLowerCase() === 'medium',
+            'bg-red-50 text-red-700': data.PriorityLevel?.toLowerCase() === 'high'
+          }"
+        >
+          {{ data.PriorityLevel }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Metadata Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      
+      <div class="bg-white border-1 border-gray-300 p-4 rounded-xl">
+        <span class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Client</span>
+        <span class="text-gray-900 font-medium break-words">{{ data.FullName }}</span>
+      </div>
+
+      <div class="bg-white border-1 border-gray-300 p-4 rounded-xl">
+        <span class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Email</span>
+        <span class="text-gray-900 font-medium break-words">{{ data.Email }}</span>
+      </div>
+
+      <!-- Dynamic Label: Program for Student vs Property No. for Staff -->
+      <div class="bg-white border-1 border-gray-300 p-4 rounded-xl">
+        <span class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">
+          {{ isStudent ? 'Program' : 'Property No' }}
+        </span>
+        <span class="text-gray-900 font-medium break-words">{{ data.PropNo || 'N/A' }}</span>
+      </div>
+
+      <!-- Dynamic Label: Course for Student vs Location for Staff -->
+      <div class="bg-white border-1 border-gray-300 p-4 rounded-xl">
+        <span class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">
+          {{ isStudent ? 'Course' : 'Location' }}
+        </span>
+        <span class="text-gray-900 font-medium break-words">{{ data.Location || 'Not Specified' }}</span>
+      </div>
+
+      <div class="bg-white border-1 border-gray-300 p-4 rounded-xl sm:col-span-2 lg:col-span-1">
+        <span class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Request Date</span>
+        <span class="text-gray-900 font-medium break-words">
+          {{ data.RequestDate | date: "MM-dd-yyyy HH:mm:ss" }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Description Block -->
+    <div class="space-y-2">
+      <div class="flex items-center gap-2 text-xs font-bold text-gray-400 uppercase tracking-wider">
+        <mat-icon class="text-gray-400 !text-lg flex items-center justify-center">description</mat-icon>
+        Description
+      </div>
+      <div class="bg-white border-1 border-gray-300 p-4 rounded-xl text-sm leading-relaxed text-gray-700 whitespace-pre-wrap break-words">
+        {{ data.IssueDesc || "No description provided." }}
+      </div>
+    </div>
+
+  
+ <!-- Attachment Block -->
+<div class="space-y-2">
+  <div class="flex items-center gap-2 text-xs font-bold text-gray-400 uppercase tracking-wider">
+    <mat-icon class="text-gray-400 !text-lg flex items-center justify-center">attach_file</mat-icon>
+    Attachment
+  </div>
+
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border-1 border-gray-300 p-4 rounded-xl">
+    <div class="flex items-center gap-2 min-w-0 flex-1">
+      <mat-icon class="text-gray-400 !text-lg shrink-0">insert_drive_file</mat-icon>
+      <span class="text-sm font-semibold text-gray-700 break-all sm:truncate" *ngIf="data.FileName; else noFile" [title]="data.FileName">
+        {{ data.FileName }}
+      </span>
+      <ng-template #noFile>
+        <span class="text-sm font-medium text-gray-400 italic">No attachment uploaded</span>
+      </ng-template>
+    </div>
+
+    <button
+      mat-flat-button
+      class="w-full sm:w-auto shrink-0 !rounded-lg !bg-[#800000] !text-white hover:opacity-90 !px-4 !h-9 flex items-center justify-center"
+      *ngIf="data.FileName"
+      (click)="viewFile(data.FileName)"
+    >
+      <mat-icon class="!mr-1 !text-base text-white">download</mat-icon>
+      <span class="text-xs font-bold tracking-wide">Download</span>
+    </button>
+  </div>
+</div>
+    <!-- Extra Fields Block (Hidden for Students) -->
+<div *ngIf="!isStudent && parsedExtraFields.length > 0" class="space-y-2">
+  <div class="flex items-center gap-2 text-xs font-bold text-gray-400 uppercase tracking-wider">
+    <mat-icon class="text-gray-400 !text-lg flex items-center justify-center">extension</mat-icon>
+    Additional Details
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div 
+      *ngFor="let field of parsedExtraFields" 
+      class="bg-white border-1 border-gray-300 p-4 rounded-xl"
+    >
+      <span class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">
+        {{ field.key }}
+      </span>
+      <span class="text-gray-900 font-medium break-words">
+        {{ field.value || 'N/A' }}
+      </span>
+    </div>
+  </div>
+</div>
+  </mat-dialog-content>
+
+  <!-- Modal Footer -->
+  <div class="bg-gray-50 border-t border-gray-100 px-6 py-3.5 flex justify-end shrink-0 rounded-b-2xl">
+    <button 
+      type="button" 
+      class="px-4 py-2 border-1 border-gray-300 text-gray-700 text-xs font-semibold rounded-lg bg-white shadow-sm hover:bg-gray-50 transition-all cursor-pointer outline-none" 
+      (click)="close()"
+    >
+      Close
+    </button>
+  </div>
+  
+</div>

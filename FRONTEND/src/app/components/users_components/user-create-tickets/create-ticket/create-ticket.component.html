@@ -1,0 +1,642 @@
+<app-user-header class="fixed top-0 left-0 right-0 z-50"></app-user-header>
+
+<div
+  class="min-h-screen bg-slate-50/70 pt-24 pb-16 px-4 sm:px-6 lg:px-8 flex justify-center items-start  antialiased selection:bg-[#7B1113]/15 selection:text-[#7B1113]"
+>
+  <div
+    class="w-full max-w-5xl bg-white rounded-xl border border-slate-300 shadow-xs overflow-hidden transition-all duration-300"
+  >
+    <div
+      class="h-1 w-full bg-gradient-to-r from-[#7B1113] via-[#7B1113] to-[#014421]"
+    ></div>
+
+    <form [formGroup]="incidentForm" (ngSubmit)="submitForm()">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-0">
+        <!-- Left Sidebar: Ticket Metadata & Guidance -->
+        <div
+          class="lg:col-span-4 bg-slate-50/60 p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-slate-300 space-y-6 flex flex-col justify-between"
+        >
+          <div class="space-y-6">
+            <div>
+              <div
+                class="inline-flex items-center justify-center p-2.5 bg-[#7B1113]/10 text-[#7B1113] border border-[#7B1113]/15 rounded-xl mb-3 text-base font-bold"
+              >
+                📋
+              </div>
+              <h2 class="text-lg sm:text-xl font-bold tracking-tight text-[#7B1113] m-0">
+                Create Ticket
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed m-0">
+                Report technical infrastructure issues or submit data requests
+                for prompt assistance.
+              </p>
+            </div>
+
+            <div class="space-y-3 pt-1">
+              <div
+                class="p-3.5 bg-white rounded-xl border border-slate-300 shadow-2xs flex items-center justify-between cursor-not-allowed"
+              >
+                <div class="min-w-0">
+                  <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider m-0">
+                    Ticket ID
+                  </p>
+                  <p class="text-xs font-mono font-bold text-slate-700 mt-0.5 truncate m-0">
+                    {{ ticketNumber || "Pending..." }}
+                  </p>
+                  <input
+                    type="hidden"
+                    [value]="ticketNumber"
+                    formControlName="ticketNumber"
+                    readonly
+                  />
+                </div>
+                <span class="text-sm shrink-0">🎫</span>
+              </div>
+
+              <div
+                class="p-3.5 bg-white rounded-xl border border-slate-300 shadow-2xs flex items-center justify-between cursor-not-allowed"
+              >
+                <div class="min-w-0">
+                  <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider m-0">
+                    Date Opened
+                  </p>
+                  <p class="text-xs font-semibold text-slate-700 mt-0.5 truncate m-0">
+                    {{ currentDate | date:'MMMM d, y' }}
+                  </p>
+                  <input
+                    type="hidden"
+                    formControlName="incidentDate"
+                    readonly
+                  />
+                </div>
+                <span class="text-sm opacity-60 shrink-0">📅</span>
+              </div>
+
+              <div
+                class="p-3.5 bg-white rounded-xl border border-slate-300 shadow-2xs flex items-center gap-3 cursor-not-allowed"
+              >
+                <div
+                  class="w-8 h-8 rounded-full bg-[#7B1113]/10 flex items-center justify-center text-xs font-bold text-[#7B1113] border border-[#7B1113]/15 shrink-0"
+                >
+                  U
+                </div>
+                <div class="overflow-hidden flex-1 min-w-0">
+                  <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider m-0">
+                    Requester Profile
+                  </p>
+                  <p class="text-xs font-semibold text-slate-700 truncate mt-0.5 m-0">
+                    {{ f["fullName"].value || "System End User" }}
+                  </p>
+                  <input type="hidden" formControlName="fullName" />
+                  <input type="hidden" formControlName="email" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="hidden lg:block p-3.5 bg-amber-50 border border-amber-200 rounded-xl"
+          >
+            <p class="text-xs text-amber-800 leading-relaxed font-medium m-0">
+              💡 <span class="font-bold">Pro-tip:</span> Attaching error logs or
+              diagnostic screenshots helps our team resolve your issue much
+              faster.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Main Panel: Ticket Attributes & Submission -->
+        <div class="lg:col-span-8 p-6 sm:p-8 space-y-6">
+          <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+            <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider m-0">
+              Ticket Attributes
+            </h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <!-- Dynamic Field: Program (Student) vs Property No. (Non-Student) -->
+            <div class="space-y-1.5 relative">
+              <label class="text-xs font-bold text-slate-700 tracking-wide block">
+                {{ isStudent ? "Program" : "Property No. (PAR#)" }}
+              </label>
+
+              <!-- Success Indicator -->
+              <div
+                *ngIf="
+                  f['PropNo'].valid &&
+                  f['PropNo'].value &&
+                  (f['PropNo'].touched || isSubmitted)
+                "
+                class="absolute right-0 top-0 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-[10px] text-white shadow-2xs"
+              >
+                ✓
+              </div>
+
+              <ng-select
+                class="w-full text-sm [&_.ng-select-container]:!min-h-[42px] [&_.ng-select-container]:!h-auto [&_.ng-select-container]:!bg-white [&_.ng-select-container]:!border [&_.ng-select-container]:!border-slate-300 [&_.ng-select-container]:!rounded-xl [&_.ng-select-container]:!px-3.5 [&_.ng-select-container]:!py-1 [&_.ng-select-container]:!shadow-none [&_.ng-select-container]:!flex [&_.ng-select-container]:!items-center hover:[&_.ng-select-container]:!border-slate-400 [&.ng-select-focused_.ng-select-container]:!border-[#7B1113] [&.ng-select-focused_.ng-select-container]:!ring-2 [&.ng-select-focused_.ng-select-container]:!ring-[#7B1113]/20 [&.ng-invalid.ng-touched_.ng-select-container]:!border-rose-400 [&.ng-invalid.ng-touched_.ng-select-container]:!bg-rose-50/10 [&.ng-valid.ng-touched_.ng-select-container]:!border-emerald-500 [&_.ng-value-container]:!p-0 [&_.ng-value-container]:!flex [&_.ng-value-container]:!items-center [&_.ng-placeholder]:!text-slate-400 [&_.ng-placeholder]:!top-auto [&_.ng-input]:!top-auto [&_.ng-input]:!pl-0 [&_.ng-dropdown-panel]:!mt-1.5 [&_.ng-dropdown-panel]:!bg-white [&_.ng-dropdown-panel]:!border [&_.ng-dropdown-panel]:!border-slate-300 [&_.ng-dropdown-panel]:!rounded-xl [&_.ng-dropdown-panel]:!shadow-lg [&_.ng-dropdown-panel]:!overflow-hidden [&_.ng-dropdown-panel-items]:!p-1.5 [&_.ng-option]:!px-3 [&_.ng-option]:!py-2.5 [&_.ng-option]:!rounded-lg [&_.ng-option]:!text-slate-700 [&_.ng-option]:!text-xs [&_.ng-option]:!whitespace-normal [&_.ng-option]:!break-words [&_.ng-option-marked]:!bg-slate-100"
+                [items]="isStudent ? ProgramList : PropList"
+                [bindLabel]="isStudent ? '' : 'PropNo'"
+                [bindValue]="isStudent ? '' : 'PropNo'"
+                [addTag]="!isStudent"
+                [searchable]="true"
+                [clearable]="true"
+                formControlName="PropNo"
+                [placeholder]="
+                  isStudent
+                    ? 'Select program...'
+                    : 'Select assigned system asset...'
+                "
+                (blur)="f['PropNo'].markAsTouched()"
+              ></ng-select>
+
+              <!-- Error Message -->
+              <div
+                class="text-rose-600 text-[11px] font-medium flex items-center gap-1 mt-1"
+                *ngIf="
+                  (f['PropNo'].touched || isSubmitted) &&
+                  (f['PropNo'].invalid || !f['PropNo'].value)
+                "
+              >
+                ✕
+                {{
+                  isStudent
+                    ? "Program selection required."
+                    : "Property Reference code validation required."
+                }}
+              </div>
+            </div>
+
+            <!-- Dynamic Field: Course (Student) vs Unit / Location (Non-Student) -->
+            <div class="space-y-1.5 relative">
+              <label class="text-xs font-bold text-slate-700 tracking-wide block">
+                {{ isStudent ? "Course" : "Unit / Location" }}
+              </label>
+
+              <!-- Success Indicator -->
+              <div
+                *ngIf="
+                  f['location'].valid &&
+                  f['location'].value &&
+                  (f['location'].touched || isSubmitted)
+                "
+                class="absolute right-0 top-0 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-[10px] text-white shadow-2xs"
+              >
+                ✓
+              </div>
+
+              <ng-select
+                class="w-full text-sm [&_.ng-select-container]:!min-h-[42px] [&_.ng-select-container]:!h-auto [&_.ng-select-container]:!bg-white [&_.ng-select-container]:!border [&_.ng-select-container]:!border-slate-300 [&_.ng-select-container]:!rounded-xl [&_.ng-select-container]:!px-3.5 [&_.ng-select-container]:!py-1 [&_.ng-select-container]:!shadow-none [&_.ng-select-container]:!flex [&_.ng-select-container]:!items-center hover:[&_.ng-select-container]:!border-slate-400 [&.ng-select-focused_.ng-select-container]:!border-[#7B1113] [&.ng-select-focused_.ng-select-container]:!ring-2 [&.ng-select-focused_.ng-select-container]:!ring-[#7B1113]/20 [&.ng-invalid.ng-touched_.ng-select-container]:!border-rose-400 [&.ng-invalid.ng-touched_.ng-select-container]:!bg-rose-50/10 [&.ng-valid.ng-touched_.ng-select-container]:!border-emerald-500 [&_.ng-value-container]:!p-0 [&_.ng-value-container]:!flex [&_.ng-value-container]:!items-center [&_.ng-placeholder]:!text-slate-400 [&_.ng-placeholder]:!top-auto [&_.ng-input]:!top-auto [&_.ng-input]:!pl-0 [&_.ng-dropdown-panel]:!mt-1.5 [&_.ng-dropdown-panel]:!bg-white [&_.ng-dropdown-panel]:!border [&_.ng-dropdown-panel]:!border-slate-300 [&_.ng-dropdown-panel]:!rounded-xl [&_.ng-dropdown-panel]:!shadow-lg [&_.ng-dropdown-panel]:!overflow-hidden [&_.ng-dropdown-panel-items]:!p-1.5 [&_.ng-option]:!px-3 [&_.ng-option]:!py-2.5 [&_.ng-option]:!rounded-lg [&_.ng-option]:!text-slate-700 [&_.ng-option]:!text-xs [&_.ng-option]:!whitespace-normal [&_.ng-option]:!break-words [&_.ng-option-marked]:!bg-slate-100"
+                [items]="isStudent ? CourseList : Location"
+                formControlName="location"
+                placeholder="Choose node location..."
+                [searchable]="true"
+                [clearable]="true"
+                [bindLabel]="isStudent ? '' : 'name'"
+                [bindValue]="isStudent ? '' : 'id'"
+                (blur)="f['location'].markAsTouched()"
+              ></ng-select>
+
+              <!-- Error Message -->
+              <div
+                class="text-rose-600 text-[11px] font-medium flex items-center gap-1 mt-1"
+                *ngIf="
+                  (f['location'].touched || isSubmitted) &&
+                  (f['location'].invalid || !f['location'].value)
+                "
+              >
+                ✕
+                {{
+                  isStudent
+                    ? "Course selection required."
+                    : "Operational unit or zone required"
+                }}
+              </div>
+            </div>
+
+            <!-- Help Topic Category -->
+            <div class="space-y-1.5 relative">
+              <label class="text-xs font-bold text-slate-700 tracking-wide block">
+                Help Topic Category
+              </label>
+
+              <!-- Success Indicator -->
+              <div
+                *ngIf="
+                  f['HelpTopic'].valid &&
+                  f['HelpTopic'].value &&
+                  (f['HelpTopic'].touched || isSubmitted)
+                "
+                class="absolute right-0 top-0 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-[10px] text-white shadow-2xs"
+              >
+                ✓
+              </div>
+
+              <!-- Searchable ng-select -->
+              <ng-select
+                class="w-full text-sm [&_.ng-select-container]:!min-h-[42px] [&_.ng-select-container]:!h-[42px] [&_.ng-select-container]:!bg-white [&_.ng-select-container]:!border [&_.ng-select-container]:!border-slate-300 [&_.ng-select-container]:!rounded-xl [&_.ng-select-container]:!px-3.5 [&_.ng-select-container]:!shadow-none [&_.ng-select-container]:!flex [&_.ng-select-container]:!items-center hover:[&_.ng-select-container]:!border-slate-400 [&.ng-select-focused_.ng-select-container]:!border-[#7B1113] [&.ng-select-focused_.ng-select-container]:!ring-2 [&.ng-select-focused_.ng-select-container]:!ring-[#7B1113]/20 [&.ng-invalid.ng-touched_.ng-select-container]:!border-rose-400 [&.ng-invalid.ng-touched_.ng-select-container]:!bg-rose-50/10 [&.ng-valid.ng-touched_.ng-select-container]:!border-emerald-500 [&_.ng-value-container]:!p-0 [&_.ng-value-container]:!flex [&_.ng-value-container]:!items-center [&_.ng-placeholder]:!text-slate-400 [&_.ng-placeholder]:!top-auto [&_.ng-input]:!top-auto [&_.ng-input]:!pl-0 [&_.ng-dropdown-panel]:!mt-1.5 [&_.ng-dropdown-panel]:!bg-white [&_.ng-dropdown-panel]:!border [&_.ng-dropdown-panel]:!border-slate-300 [&_.ng-dropdown-panel]:!rounded-xl [&_.ng-dropdown-panel]:!shadow-lg [&_.ng-dropdown-panel]:!overflow-hidden [&_.ng-dropdown-panel-items]:!p-1.5 [&_.ng-option]:!px-3 [&_.ng-option]:!py-2.5 [&_.ng-option]:!rounded-lg [&_.ng-option]:!text-slate-700 [&_.ng-option]:!text-xs [&_.ng-option-marked]:!bg-slate-100"
+                [items]="isStudent ? CSRSList : HelpTopic"
+                formControlName="HelpTopic"
+                [placeholder]="
+                  isStudent
+                    ? 'Select help topic'
+                    : 'Select equipment classification'
+                "
+                [searchable]="true"
+                [clearable]="true"
+                (blur)="f['HelpTopic'].markAsTouched()"
+              ></ng-select>
+
+              <!-- Error Message -->
+              <div
+                *ngIf="
+                  (f['HelpTopic'].touched || isSubmitted) &&
+                  (f['HelpTopic'].invalid || !f['HelpTopic'].value)
+                "
+                class="text-rose-600 text-[11px] font-medium flex items-center gap-1 mt-1"
+              >
+                ✕ Target category needed.
+              </div>
+            </div>
+
+            <!-- Priority Level -->
+            <div class="space-y-1.5 relative">
+              <label
+                for="PriorityLevel"
+                class="text-xs font-bold text-slate-700 tracking-wide block"
+              >
+                Priority Level
+              </label>
+
+              <!-- Success Indicator -->
+              <div
+                *ngIf="
+                  f['PriorityLevel'].valid &&
+                  f['PriorityLevel'].value &&
+                  (f['PriorityLevel'].touched || isSubmitted)
+                "
+                class="absolute right-0 top-0 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-[10px] text-white shadow-2xs"
+              >
+                ✓
+              </div>
+
+              <!-- Searchable ng-select -->
+              <ng-select
+                id="PriorityLevel"
+                class="w-full text-sm [&_.ng-select-container]:!min-h-[42px] [&_.ng-select-container]:!h-auto [&_.ng-select-container]:!bg-white [&_.ng-select-container]:!border [&_.ng-select-container]:!border-slate-300 [&_.ng-select-container]:!rounded-xl [&_.ng-select-container]:!px-3.5 [&_.ng-select-container]:!py-1 [&_.ng-select-container]:!shadow-none [&_.ng-select-container]:!flex [&_.ng-select-container]:!items-center hover:[&_.ng-select-container]:!border-slate-400 [&.ng-select-focused_.ng-select-container]:!border-[#7B1113] [&.ng-select-focused_.ng-select-container]:!ring-2 [&.ng-select-focused_.ng-select-container]:!ring-[#7B1113]/20 [&.ng-invalid.ng-touched_.ng-select-container]:!border-rose-400 [&.ng-invalid.ng-touched_.ng-select-container]:!bg-rose-50/10 [&.ng-valid.ng-touched_.ng-select-container]:!border-emerald-500 [&_.ng-value-container]:!p-0 [&_.ng-value-container]:!flex [&_.ng-value-container]:!items-center [&_.ng-placeholder]:!text-slate-400 [&_.ng-placeholder]:!top-auto [&_.ng-input]:!top-auto [&_.ng-input]:!pl-0 [&_.ng-dropdown-panel]:!mt-1.5 [&_.ng-dropdown-panel]:!bg-white [&_.ng-dropdown-panel]:!border [&_.ng-dropdown-panel]:!border-slate-300 [&_.ng-dropdown-panel]:!rounded-xl [&_.ng-dropdown-panel]:!shadow-lg [&_.ng-dropdown-panel]:!overflow-hidden [&_.ng-dropdown-panel-items]:!p-1.5 [&_.ng-option]:!px-3 [&_.ng-option]:!py-2.5 [&_.ng-option]:!rounded-lg [&_.ng-option]:!text-slate-700 [&_.ng-option]:!text-xs [&_.ng-option]:!whitespace-normal [&_.ng-option]:!break-words [&_.ng-option-marked]:!bg-slate-100"
+                [items]="PriorityLevel"
+                formControlName="PriorityLevel"
+                placeholder="Select severity configuration"
+                [searchable]="true"
+                [clearable]="true"
+                (blur)="f['PriorityLevel'].markAsTouched()"
+              ></ng-select>
+
+              <!-- Error Message -->
+              <div
+                class="text-rose-600 text-[11px] font-medium flex items-center gap-1 mt-1"
+                *ngIf="
+                  (f['PriorityLevel'].touched || isSubmitted) &&
+                  (f['PriorityLevel'].invalid || !f['PriorityLevel'].value)
+                "
+              >
+                ✕ Explicit priority assignment required.
+              </div>
+            </div>
+          </div>
+
+          <!-- Extra Fields -->
+          <div
+            *ngIf="extraFields && extraFields.length > 0"
+            class="bg-slate-50/70 p-4 rounded-xl border border-slate-300/80 space-y-4"
+          >
+            <div *ngFor="let field of extraFields" class="space-y-1.5 relative">
+              <label class="text-xs font-bold text-slate-700 block">
+                {{ field.FieldLabel }}
+              </label>
+              <div
+                *ngIf="
+                  incidentForm.get(field.FieldName)?.valid &&
+                  (incidentForm.get(field.FieldName)?.touched || isSubmitted)
+                "
+                class="absolute right-0 top-0 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-[10px] text-white shadow-2xs"
+              >
+                ✓
+              </div>
+
+              <input
+                *ngIf="field.FieldType == 'text'"
+                type="text"
+                [formControlName]="field.FieldName"
+                class="w-full h-[42px] px-3.5 bg-white border border-slate-300 rounded-xl text-slate-700 text-sm outline-none transition-all hover:border-slate-400 focus:border-[#7B1113] focus:ring-2 focus:ring-[#7B1113]/20 [&.ng-invalid.ng-touched]:border-rose-400 [&.ng-invalid.ng-touched]:bg-rose-50/10 [&.ng-valid.ng-touched]:border-emerald-500"
+              />
+
+              <textarea
+                *ngIf="field.FieldType == 'textarea'"
+                [formControlName]="field.FieldName"
+                class="w-full p-3.5 bg-white border border-slate-300 rounded-xl text-slate-700 text-sm outline-none transition-all hover:border-slate-400 focus:border-[#7B1113] focus:ring-2 focus:ring-[#7B1113]/20 resize-y min-h-[90px] [&.ng-invalid.ng-touched]:border-rose-400 [&.ng-invalid.ng-touched]:bg-rose-50/10 [&.ng-valid.ng-touched]:border-emerald-500"
+              ></textarea>
+
+              <div *ngIf="field.FieldType == 'select'" class="relative">
+                <select
+                  [formControlName]="field.FieldName"
+                  class="w-full h-[42px] pl-3.5 pr-10 bg-white border border-slate-300 rounded-xl text-slate-700 text-sm outline-none transition-all appearance-none hover:border-slate-400 focus:border-[#7B1113] focus:ring-2 focus:ring-[#7B1113]/20 [&.ng-invalid.ng-touched]:border-rose-400 [&.ng-invalid.ng-touched]:bg-rose-50/10 [&.ng-valid.ng-touched]:border-emerald-500"
+                >
+                  <option [ngValue]="null">Select option configuration</option>
+                  <option
+                    *ngFor="let opt of field.Options | jsonParse"
+                    [value]="opt"
+                  >
+                    {{ opt }}
+                  </option>
+                </select>
+                <div
+                  class="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="w-4 h-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 9l-7 7-7-7"
+                    />
+                  </svg>
+                </div>
+              </div>
+
+              <div
+                class="text-rose-600 text-[11px] font-medium mt-1 block"
+                *ngIf="
+                  (incidentForm.get(field.FieldName)?.touched || isSubmitted) &&
+                  incidentForm.get(field.FieldName)?.invalid
+                "
+              >
+                ✕ {{ field.FieldLabel }} validation context missing.
+              </div>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="space-y-1.5 group relative">
+            <label class="text-xs font-bold text-slate-700 tracking-wide block">
+              Issue Breakdown Description
+            </label>
+            <div
+              *ngIf="
+                incidentForm.get('details')?.valid &&
+                (incidentForm.get('details')?.touched || isSubmitted)
+              "
+              class="absolute right-0 top-0 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-[10px] text-white shadow-2xs"
+            >
+              ✓
+            </div>
+            <textarea
+              formControlName="details"
+              rows="4"
+              placeholder="Detail on the reason(s) for opening the ticket..."
+              class="w-full p-4 bg-white border border-slate-300 rounded-xl text-slate-700 text-sm outline-none shadow-2xs transition-all hover:border-slate-400 focus:border-[#7B1113] focus:ring-2 focus:ring-[#7B1113]/20 resize-y min-h-[120px] [&.ng-invalid.ng-touched]:border-rose-400 [&.ng-invalid.ng-touched]:bg-rose-50/10 [&.ng-valid.ng-touched]:border-emerald-500"
+            ></textarea>
+            <div
+              class="text-rose-600 text-[11px] font-medium flex items-center gap-1 mt-1"
+              *ngIf="
+                incidentForm.get('details')?.invalid &&
+                (incidentForm.get('details')?.touched || isSubmitted)
+              "
+            >
+              ✕ Description sequence must contain a comprehensive narrative
+              (minimum 10 text characters).
+            </div>
+          </div>
+
+          <!-- Media Attachments -->
+          <div class="space-y-2">
+            <label class="text-xs font-bold text-slate-700 tracking-wide block">
+              Attach File (PNG / JPEG / PDF / DOCX, max 10MB)
+            </label>
+            <div class="group relative flex items-center justify-center w-full">
+              <label
+                class="flex flex-col items-center justify-center w-full min-h-[96px] py-4 border-2 border-slate-300 border-dashed rounded-xl cursor-pointer transition-all duration-200"
+                [ngClass]="
+                  fileInput.files && fileInput.files.length > 0
+                    ? 'bg-emerald-50/40 border-emerald-300 hover:bg-emerald-50/60'
+                    : 'bg-slate-50/50 hover:bg-slate-50 hover:border-slate-400'
+                "
+                (dragover)="$event.preventDefault()"
+                (drop)="
+                  $event.preventDefault();
+                  $event.dataTransfer &&
+                    $event.dataTransfer.files &&
+                    (fileInput.files = $event.dataTransfer.files) &&
+                    onFileSelected({
+                      target: { files: $event.dataTransfer.files },
+                    })
+                "
+              >
+                <div class="flex items-center gap-3 px-4">
+                  <div
+                    class="p-2 rounded-lg border shadow-2xs transition-colors"
+                    [ngClass]="
+                      fileInput.files && fileInput.files.length > 0
+                        ? 'bg-white border-emerald-200 text-emerald-600'
+                        : 'bg-white border-slate-300/80 text-slate-400 group-hover:text-[#7B1113]'
+                    "
+                  >
+                    <svg
+                      *ngIf="!fileInput.files || fileInput.files.length === 0"
+                      class="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M12 16v-8m0 8l-4-4m4 4l4-4M4 4h16v16H4V4z"
+                      ></path>
+                    </svg>
+                    <svg
+                      *ngIf="fileInput.files && fileInput.files.length > 0"
+                      class="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      viewBox="0 0 24 24"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M5 13l4 4L19 7"
+                      ></path>
+                    </svg>
+                  </div>
+
+                  <div class="text-left">
+                    <ng-container
+                      *ngIf="!fileInput.files || fileInput.files.length === 0"
+                    >
+                      <p class="text-xs text-slate-600 font-semibold m-0">
+                        <span class="text-[#7B1113] hover:underline">
+                          Upload file here
+                        </span>
+                        or drag drop here
+                      </p>
+                      <p class="text-[10px] text-slate-400 font-normal mt-0.5 m-0">
+                        Supports PNG, PDF, TXT files up to 10MB sizes.
+                      </p>
+                    </ng-container>
+
+                    <ng-container
+                      *ngIf="fileInput.files && fileInput.files.length > 0"
+                    >
+                      <p class="text-xs text-emerald-800 font-bold m-0">
+                        Successfully Staged!
+                      </p>
+                      <p class="text-[10px] text-emerald-600 font-medium mt-0.5 m-0">
+                        📎 Prepared to upload {{ fileInput.files.length }}
+                        {{ fileInput.files.length === 1 ? "file" : "files" }}
+                      </p>
+                    </ng-container>
+                  </div>
+                </div>
+
+                <input
+                  #fileInput
+                  type="file"
+                  (change)="onFileSelected($event)"
+                  multiple
+                  class="hidden"
+                />
+              </label>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div
+            class="pt-4 border-t border-slate-300 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3"
+          >
+            <button
+              type="submit"
+              class="w-full sm:w-auto px-8 h-10 inline-flex items-center justify-center gap-2 text-white bg-[#014421] hover:bg-[#013318] active:scale-[0.98] text-xs sm:text-sm font-medium rounded-xl shadow-sm transition-all cursor-pointer duration-150 focus:outline-none focus:ring-2 focus:ring-[#014421]/25"
+            >
+              <span>🚀</span>
+              <span>Save Ticket</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Limit Modal -->
+<div
+  *ngIf="isFeedbackModalOpen"
+  (click)="closeFeedbackModal()"
+  class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm transition-all"
+>
+  <!-- Modal Card (stopPropagation prevents closing when clicking inside content) -->
+  <div
+    (click)="$event.stopPropagation()"
+    class="relative w-full max-w-md transform overflow-hidden rounded-2xl bg-white p-6 shadow-2xl border border-slate-100 transition-all"
+  >
+    <!-- Close Icon Button -->
+    <button
+      type="button"
+      (click)="closeFeedbackModal()"
+      class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 hover:bg-slate-100 p-1.5 rounded-full transition-colors"
+      aria-label="Close modal"
+    >
+      <svg
+        class="w-5 h-5"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M6 18L18 6M6 6l12 12"
+        />
+      </svg>
+    </button>
+
+    <!-- Header & Alert Icon -->
+    <div class="flex items-start gap-4">
+      <div
+        class="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-amber-100 text-amber-600"
+      >
+        <svg
+          class="h-6 w-6"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+          />
+        </svg>
+      </div>
+
+      <div>
+        <h3 class="text-lg font-bold text-slate-900">Feedback Required</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Ticket submission paused</p>
+      </div>
+    </div>
+
+    <!-- Body Notice -->
+    <div class="mt-4 space-y-3">
+      <p class="text-sm text-slate-600 leading-relaxed">
+        You have reached the limit of unresolved feedback forms. Please submit
+        feedback for your resolved tickets to unlock ticket creation.
+      </p>
+
+      <!-- Status Badge Container -->
+      <div
+        class="flex items-center justify-between p-3 bg-amber-50/80 rounded-xl border border-amber-200/80"
+      >
+        <span
+          class="text-xs font-semibold uppercase tracking-wider text-amber-900"
+          >Pending Submissions</span
+        >
+        <span
+          class="px-2.5 py-1 text-xs font-bold text-amber-800 bg-amber-200/80 rounded-full"
+        >
+          {{ pendingFeedbackCount }} Required
+        </span>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+      <!-- <button
+        type="button"
+        (click)="closeFeedbackModal()"
+        class="w-full sm:w-auto px-4 py-2.5 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-slate-300"
+      >
+        Dismiss
+      </button> -->
+
+      <!-- Router link to direct user to the feedback list page -->
+      <button
+        type="button"
+        routerLink="/feedback"
+        (click)="closeFeedbackModal()"
+        class="w-full sm:w-auto px-4 py-2.5 text-sm font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-xl transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+      >
+        Go to Feedback
+      </button>
+    </div>
+  </div>
+</div>

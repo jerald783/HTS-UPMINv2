@@ -1,0 +1,351 @@
+<div
+  #modalOverlay
+  (click)="closed.emit()"
+  [ngClass]="isOpen ? 'flex' : 'hidden'"
+  style="z-index: 2147483647;"
+  class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm items-center justify-center p-2 sm:p-4"
+>
+  <div
+    (click)="$event.stopPropagation()"
+    class="bg-white border-1 border-slate-300 rounded-xl sm:rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92dvh] sm:max-h-[90vh] flex flex-col overflow-hidden"
+  >
+    <!-- Sticky Modal Header -->
+    <div
+      class="flex items-start sm:items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4 border-b border-slate-300 bg-slate-50/70 shrink-0"
+    >
+      <div class="min-w-0">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+          {{ editingRequestId ? 'Edit ICT Preventive Maintenance (PMS) Request' : 'New ICT Preventive Maintenance (PMS) Request' }}
+        </h3>
+        <p class="text-xs text-slate-500 mt-0.5">
+          1 hour per equipment unit • Weekdays 9:00 AM–12:00 PM &amp; 1:00 PM–5:00 PM (Max 7 units/day).
+        </p>
+      </div>
+      <button
+        type="button"
+        (click)="closed.emit()"
+        class="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-300/70 text-lg font-bold transition cursor-pointer"
+        aria-label="Close modal"
+      >
+        &times;
+      </button>
+    </div>
+
+    <!-- Scrollable Modal Body -->
+    <form [formGroup]="pmsForm" (ngSubmit)="submitted.emit()" class="flex flex-col flex-1 min-h-0 overflow-hidden">
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-4 sm:space-y-5 flex-1">
+        <!-- Modal Error Alert -->
+        <div
+          *ngIf="alertMessage && alertType === 'error'"
+          class="px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-lg border text-xs font-medium bg-rose-50 text-rose-800 border-rose-200"
+        >
+          {{ alertMessage }}
+        </div>
+
+        <!-- Daily Capacity & Estimated Window Summary -->
+        <div class="p-3 rounded-lg bg-slate-50 border border-slate-300 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div>
+            <span class="font-bold text-slate-700">Estimated Window:</span>
+            <span class="ml-1 font-semibold text-[#014421]">
+              {{ modalWindowPreview || 'Select a valid start time' }}
+            </span>
+          </div>
+          <span
+            class="px-2.5 py-0.5 rounded-full font-bold text-[11px]"
+            [ngClass]="modalRemainingCapacity < items.length ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'"
+          >
+            {{ modalRemainingCapacity }} of {{ maxDailyItems }} daily slots available
+          </span>
+        </div>
+
+        <!-- Requestor & Schedule Inputs -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+          <div class="flex flex-col min-w-0">
+            <label for="Email" class="text-xs font-semibold text-slate-700 mb-1">
+              Account Email <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="Email"
+              type="email"
+              formControlName="Email"
+              [readonly]="!!loggedInEmail"
+              placeholder="your.email@agency.gov.ph"
+              class="w-full min-w-0 px-3.5 py-2 text-sm border-1 border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#751011] focus:border-[#751011]"
+              [ngClass]="{
+                'bg-slate-100 text-slate-600 cursor-not-allowed': !!loggedInEmail,
+                'bg-white': !loggedInEmail,
+                'border-rose-500': isFieldInvalid('Email')
+              }"
+            />
+            <small *ngIf="isFieldInvalid('Email')" class="text-xs text-rose-600 mt-1">
+              Valid email is required.
+            </small>
+          </div>
+
+          <div class="flex flex-col min-w-0">
+            <label for="EndUserCustodian" class="text-xs font-semibold text-slate-700 mb-1">
+              End-User / Custodian <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="EndUserCustodian"
+              type="text"
+              formControlName="EndUserCustodian"
+              placeholder="e.g., Juan Dela Cruz"
+              class="w-full min-w-0 px-3.5 py-2 text-sm bg-white border-1 border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#751011] focus:border-[#751011]"
+              [ngClass]="{ 'border-rose-500': isFieldInvalid('EndUserCustodian') }"
+            />
+            <small *ngIf="isFieldInvalid('EndUserCustodian')" class="text-xs text-rose-600 mt-1">
+              End-User / Custodian is required.
+            </small>
+          </div>
+
+          <div class="flex flex-col min-w-0">
+            <label for="OfficeLocation" class="text-xs font-semibold text-slate-700 mb-1">
+              Office / Location <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="OfficeLocation"
+              type="text"
+              formControlName="OfficeLocation"
+              placeholder="e.g., Accounting Dept / Room 204"
+              class="w-full min-w-0 px-3.5 py-2 text-sm bg-white border-1 border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#751011] focus:border-[#751011]"
+              [ngClass]="{ 'border-rose-500': isFieldInvalid('OfficeLocation') }"
+            />
+            <small *ngIf="isFieldInvalid('OfficeLocation')" class="text-xs text-rose-600 mt-1">
+              Office / Location is required.
+            </small>
+          </div>
+
+          <div class="flex flex-col min-w-0">
+            <label class="text-xs font-semibold text-slate-700 mb-1">
+              Preferred Date &amp; Start Time <span class="text-rose-500">*</span>
+            </label>
+            <div class="grid grid-cols-2 gap-2">
+              <input
+                id="PreferredDate"
+                type="date"
+                [min]="todayDateKey"
+                [ngModel]="modalDatePart"
+                [ngModelOptions]="{ standalone: true }"
+                (ngModelChange)="dateChanged.emit($event)"
+                class="w-full min-w-0 px-2.5 py-2 text-sm bg-white border-1 border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#751011] focus:border-[#751011]"
+                [ngClass]="{ 'border-rose-500': isFieldInvalid('PreferredDateTime') || dateBlockReason }"
+              />
+              <select
+                id="PreferredHour"
+                [ngModel]="modalHourPart"
+                [ngModelOptions]="{ standalone: true }"
+                (ngModelChange)="hourChanged.emit($event)"
+                class="w-full min-w-0 px-2.5 py-2 text-sm bg-white border-1 border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#751011] focus:border-[#751011]"
+                [ngClass]="{ 'border-rose-500': isFieldInvalid('PreferredDateTime') || conflictingSlot || scheduleValidationError }"
+              >
+                <option value="" disabled>Select Time</option>
+                <option
+                  *ngFor="let opt of availableStartHours"
+                  [value]="opt.hourStr"
+                  [disabled]="opt.isDisabled"
+                >
+                  {{ opt.label }} {{ opt.statusTag }}
+                </option>
+              </select>
+            </div>
+            <small *ngIf="isFieldInvalid('PreferredDateTime')" class="text-xs text-rose-600 mt-1">
+              Preferred Date &amp; Start Time is required.
+            </small>
+          </div>
+        </div>
+
+        <!-- Weekend / Holiday / Past Date Block Warning -->
+        <div
+          *ngIf="dateBlockReason"
+          class="p-3 rounded-lg bg-rose-50 border-1 border-rose-200 text-rose-800 text-xs flex items-start gap-2"
+        >
+          <span class="font-bold leading-none">⛔</span>
+          <div>
+            <p class="font-bold">Date Unavailable</p>
+            <p class="mt-0.5">{{ dateBlockReason }}</p>
+          </div>
+        </div>
+
+        <!-- Tentative Holiday Notice -->
+        <div
+          *ngIf="tentativeHolidayNotice && !dateBlockReason"
+          class="p-3 rounded-lg bg-purple-50 border-1 border-purple-200 text-purple-900 text-xs flex items-start gap-2"
+        >
+          <span class="font-bold leading-none">ℹ</span>
+          <div>
+            <p class="font-bold">Tentative Holiday Notice: {{ tentativeHolidayNotice.name }}</p>
+            <p class="mt-0.5">
+              Subject to schedule adjustment if officially proclaimed non-working.
+            </p>
+          </div>
+        </div>
+
+        <!-- Schedule Capacity / Cutoff / Overlap Warning -->
+        <div
+          *ngIf="(conflictingSlot || scheduleValidationError) && !dateBlockReason"
+          class="p-3 rounded-lg bg-rose-50 border-1 border-rose-200 text-rose-800 text-xs flex items-start gap-2"
+        >
+          <span class="font-bold leading-none">⚠</span>
+          <div>
+            <p class="font-bold">Schedule Conflict / Capacity Limit</p>
+            <p class="mt-0.5" *ngIf="scheduleValidationError">{{ scheduleValidationError }}</p>
+            <p class="mt-0.5" *ngIf="!scheduleValidationError && conflictingSlot">
+              Overlaps with a booked PMS session ({{ formatSlotRangeFn(conflictingSlot.PreferredDateTime, conflictingSlot.UnitCount) }} • {{ conflictingSlot.OfficeLocation }}).
+            </p>
+          </div>
+        </div>
+
+        <!-- Multiple Equipment / PAR Section -->
+        <div class="border-t border-slate-300 pt-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h4 class="text-sm font-bold text-slate-900">
+                Equipment &amp; PAR List ({{ items.length }} / {{ maxAllowedItemsForModal }})
+              </h4>
+              <p class="text-xs text-slate-500">
+                Each unit takes 1 hour (12:00 PM–1:00 PM lunch break excluded).
+              </p>
+            </div>
+          </div>
+
+          <div formArrayName="Items" class="space-y-3.5">
+            <div
+              *ngFor="let itemGroup of items.controls; let i = index"
+              [formGroupName]="i"
+              class="bg-slate-50/80 border-1 border-slate-300 rounded-xl p-3.5 sm:p-4"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-1.5 border-b border-slate-300/80">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-600">
+                    Unit #{{ i + 1 }}
+                  </span>
+                  <span
+                    *ngIf="getUnitAssignedSlotLabelFn(i) as unitSlot"
+                    class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-semibold"
+                  >
+                    {{ unitSlot }}
+                  </span>
+                </div>
+                <button
+                  *ngIf="items.length > 1"
+                  type="button"
+                  (click)="equipmentRemoved.emit(i)"
+                  class="text-xs font-semibold text-rose-600 hover:text-rose-800 hover:underline cursor-pointer"
+                >
+                  Remove
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="flex flex-col min-w-0">
+                  <label [for]="'ParNumber_' + i" class="text-xs font-semibold text-slate-700 mb-1">
+                    PAR / ICS No. <span class="text-rose-500">*</span>
+                  </label>
+                  <input
+                    [id]="'ParNumber_' + i"
+                    type="text"
+                    formControlName="ParNumber"
+                    placeholder="e.g., PAR-2026-0891"
+                    class="w-full min-w-0 px-3 py-2 text-sm bg-white border-1 border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#751011] focus:border-[#751011]"
+                    [ngClass]="{ 'border-rose-500': isItemFieldInvalid(i, 'ParNumber') }"
+                  />
+                  <small *ngIf="isItemFieldInvalid(i, 'ParNumber')" class="text-xs text-rose-600 mt-1">
+                    Required.
+                  </small>
+                </div>
+
+                <div class="flex flex-col min-w-0">
+                  <label [for]="'PropertyAssetTag_' + i" class="text-xs font-semibold text-slate-700 mb-1">
+                    Property / Asset Tag <span class="text-rose-500">*</span>
+                  </label>
+                  <input
+                    [id]="'PropertyAssetTag_' + i"
+                    type="text"
+                    formControlName="PropertyAssetTag"
+                    placeholder="e.g., ICT-2026-00412"
+                    class="w-full min-w-0 px-3 py-2 text-sm bg-white border-1 border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#751011] focus:border-[#751011]"
+                    [ngClass]="{ 'border-rose-500': isItemFieldInvalid(i, 'PropertyAssetTag') }"
+                  />
+                  <small *ngIf="isItemFieldInvalid(i, 'PropertyAssetTag')" class="text-xs text-rose-600 mt-1">
+                    Required.
+                  </small>
+                </div>
+
+                <div class="flex flex-col min-w-0">
+                  <label [for]="'EquipmentTypeBrand_' + i" class="text-xs font-semibold text-slate-700 mb-1">
+                    Equipment &amp; Brand <span class="text-rose-500">*</span>
+                  </label>
+                  <input
+                    [id]="'EquipmentTypeBrand_' + i"
+                    type="text"
+                    formControlName="EquipmentTypeBrand"
+                    placeholder="e.g., Desktop PC – Dell"
+                    class="w-full min-w-0 px-3 py-2 text-sm bg-white border-1 border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#751011] focus:border-[#751011]"
+                    [ngClass]="{ 'border-rose-500': isItemFieldInvalid(i, 'EquipmentTypeBrand') }"
+                  />
+                  <small *ngIf="isItemFieldInvalid(i, 'EquipmentTypeBrand')" class="text-xs text-rose-600 mt-1">
+                    Required.
+                  </small>
+                </div>
+
+                <div class="flex flex-col min-w-0 md:col-span-3">
+                  <label [for]="'ReasonRemarks_' + i" class="text-xs font-semibold text-slate-700 mb-1">
+                    Reason / Remarks <span class="text-rose-500">*</span>
+                  </label>
+                  <input
+                    [id]="'ReasonRemarks_' + i"
+                    type="text"
+                    formControlName="ReasonRemarks"
+                    placeholder="e.g., Scheduled Q4 PMS / Slow boot and dust cleanup"
+                    class="w-full min-w-0 px-3 py-2 text-sm bg-white border-1 border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#751011] focus:border-[#751011]"
+                    [ngClass]="{ 'border-rose-500': isItemFieldInvalid(i, 'ReasonRemarks') }"
+                  />
+                  <small *ngIf="isItemFieldInvalid(i, 'ReasonRemarks')" class="text-xs text-rose-600 mt-1">
+                    Required.
+                  </small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            (click)="equipmentAdded.emit()"
+            [disabled]="items.length >= maxAllowedItemsForModal"
+            class="mt-3 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-semibold text-white bg-[#014421] hover:bg-[#014421]/85 disabled:bg-slate-300 disabled:border-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed border-1 border-[#014421] transition cursor-pointer"
+          >
+            + Add Equipment / PAR
+          </button>
+        </div>
+      </div>
+
+      <!-- Sticky Modal Footer Actions -->
+      <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 px-4 py-3 sm:px-6 sm:py-4 border-t border-slate-300 bg-slate-50/70 shrink-0">
+        <button
+          type="button"
+          (click)="formReset.emit()"
+          class="w-full sm:w-auto px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-300/70 transition cursor-pointer text-center"
+        >
+          Clear Form
+        </button>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
+          <button
+            type="submit"
+            [disabled]="isSubmitting || !!conflictingSlot || !!dateBlockReason || !!scheduleValidationError"
+            class="w-full sm:w-auto px-5 py-2 rounded-lg text-xs font-semibold text-white bg-[#014421] hover:bg-[#014421]/85 disabled:opacity-50 disabled:cursor-not-allowed transition shadow-sm cursor-pointer text-center"
+          >
+            <ng-container *ngIf="isSubmitting; else idleSubmitLabel">
+              {{ editingRequestId ? 'Saving Changes...' : 'Submitting...' }}
+            </ng-container>
+            <ng-template #idleSubmitLabel>
+              {{ editingRequestId ? 'Update PMS Request' : 'Submit PMS Request' }}
+              ({{ items.length }} Unit{{ items.length > 1 ? 's' : '' }} • {{ items.length }} hr{{ items.length > 1 ? 's' : '' }})
+            </ng-template>
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

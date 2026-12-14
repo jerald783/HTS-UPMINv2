@@ -1,0 +1,473 @@
+<app-user-header></app-user-header>
+
+<div class="min-h-screen bg-[#f8fafc] text-slate-900 px-4 pt-20 md:pt-24 pb-16 flex justify-center items-start font-['Roboto',_sans-serif] antialiased">
+  <div class="w-full max-w-4xl relative overflow-hidden bg-white rounded-2xl p-6 sm:p-10 shadow-sm border border-slate-200">
+    <!-- Top Accent Bar -->
+    <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#7B1113] via-[#7B1113] to-[#014421]"></div>
+
+    <!-- Form Header -->
+    <div class="border-b border-slate-200 pb-6 mb-8 text-center md:text-left">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#7B1113] m-0">
+            Technical Support Feedback Form
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1 mb-0">
+            Help us improve our service by sharing your support experience.
+          </p>
+        </div>
+        <span class="inline-flex items-center self-center md:self-start px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200/70">
+          * Required fields
+        </span>
+      </div>
+
+      <!-- Validation Banner -->
+      <div
+        *ngIf="isSubmitted && !isFormValid()"
+        class="mt-5 p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs font-medium flex items-center gap-2.5"
+      >
+        <mat-icon class="!w-4 !h-4 !text-[18px] text-rose-600 shrink-0">error_outline</mat-icon>
+        <span>Please complete all required fields highlighted below before submitting.</span>
+      </div>
+    </div>
+
+    <!-- Ticket & Company Header Fields -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10">
+      <div class="flex flex-col">
+        <label class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+          Company Name <span class="text-rose-600">*</span>
+        </label>
+        <input
+          type="text"
+          [(ngModel)]="companyName"
+          placeholder="Leave it blank"
+          class="w-full border border-solid border-slate-300 bg-slate-50/50 rounded-lg px-3.5 py-2.5 text-sm text-slate-800 transition-all focus:border-[#7B1113] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7B1113]/15"
+        />
+      </div>
+
+      <div class="flex flex-col">
+        <label class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+          Requested Date
+        </label>
+        <input
+          [(ngModel)]="DateRequested"
+          type="date"
+          readonly
+          class="w-full border border-solid border-slate-200 bg-slate-100/70 text-slate-500 cursor-not-allowed rounded-lg px-3.5 py-2.5 text-sm focus:outline-none"
+        />
+      </div>
+
+      <div class="flex flex-col relative">
+        <label
+          for="ticketNumber"
+          class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2 flex items-center justify-between"
+        >
+          <span>Ticket Number <span class="text-rose-600">*</span></span>
+          <span
+            *ngIf="TicketNumber && isSubmitted"
+            class="inline-flex h-4 w-4 items-center justify-center rounded-full bg-emerald-600 text-[10px] text-white shadow-xs"
+          >
+            ✓
+          </span>
+        </label>
+
+        <!-- Searchable ng-select -->
+        <ng-select
+          name="ticketNumber"
+          id="ticketNumber"
+          [items]="TicketNumberList"
+          bindLabel="TicketNumber"
+          bindValue="TicketNumber"
+          [(ngModel)]="TicketNumber"
+          (ngModelChange)="onTicketChange($event)"
+          placeholder="Select Ticket"
+          [searchable]="true"
+          [clearable]="true"
+          [class.is-invalid]="isSubmitted && !TicketNumber"
+          class="rounded-lg w-full text-sm
+            [&_.ng-select-container]:!min-h-[42px]
+            [&_.ng-select-container]:!h-auto
+            [&_.ng-select-container]:!bg-white
+            [&_.ng-select-container]:!border
+            [&_.ng-select-container]:!border-slate-300
+            [&_.ng-select-container]:!rounded-lg
+            [&_.ng-select-container]:!px-3.5
+            [&_.ng-select-container]:!py-1
+            [&_.ng-select-container]:!shadow-none
+            [&_.ng-select-container]:!flex
+            [&_.ng-select-container]:!items-center
+            hover:[&_.ng-select-container]:!border-slate-400
+            [&.ng-select-focused_.ng-select-container]:!border-[#7B1113]
+            [&.ng-select-focused_.ng-select-container]:!ring-2
+            [&.ng-select-focused_.ng-select-container]:!ring-[#7B1113]/15
+            [&.is-invalid_.ng-select-container]:!border-rose-500
+            [&.is-invalid_.ng-select-container]:!bg-rose-50/30
+            [&_.ng-value-container]:!p-0
+            [&_.ng-value-container]:!flex
+            [&_.ng-value-container]:!items-center
+            [&_.ng-placeholder]:!text-slate-400
+            [&_.ng-placeholder]:!top-auto
+            [&_.ng-input]:!top-auto
+            [&_.ng-input]:!pl-0
+            [&_.ng-dropdown-panel]:!mt-1.5
+            [&_.ng-dropdown-panel]:!bg-white
+            [&_.ng-dropdown-panel]:!border
+            [&_.ng-dropdown-panel]:!border-slate-200
+            [&_.ng-dropdown-panel]:!rounded-xl
+            [&_.ng-dropdown-panel]:!shadow-xl
+            [&_.ng-dropdown-panel]:!overflow-hidden
+            [&_.ng-dropdown-panel-items]:!p-1.5
+            [&_.ng-option]:!px-3
+            [&_.ng-option]:!py-2.5
+            [&_.ng-option]:!rounded-lg
+            [&_.ng-option]:!text-slate-700
+            [&_.ng-option]:!text-xs
+            [&_.ng-option]:!whitespace-normal
+            [&_.ng-option]:!break-words
+            [&_.ng-option-marked]:!bg-slate-100"
+        >
+        </ng-select>
+
+        <div
+          class="text-rose-600 text-[11px] font-medium flex items-center gap-1 mt-1.5"
+          *ngIf="isSubmitted && !TicketNumber"
+        >
+          <span>✕ Ticket selection required.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Customer Information Section -->
+    <div class="mb-10">
+      <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-200">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-[#7B1113] m-0">
+          Customer Information
+        </h2>
+        <span class="text-[11px] text-slate-400">Auto-filled from profile</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+        <div class="flex flex-col">
+          <label for="fullName" class="text-xs font-semibold text-slate-600 mb-1.5">Full Name</label>
+          <input
+            type="text"
+            id="fullName"
+            [(ngModel)]="fullName"
+            readonly
+            class="w-full border border-solid border-slate-200 bg-slate-100/70 text-slate-500 cursor-not-allowed rounded-lg px-3.5 py-2.5 text-sm focus:outline-none"
+          />
+        </div>
+        <div class="flex flex-col">
+          <label for="email" class="text-xs font-semibold text-slate-600 mb-1.5">Email Address</label>
+          <input
+            type="email"
+            id="email"
+            [(ngModel)]="email"
+            readonly
+            class="w-full border border-solid border-slate-200 bg-slate-100/70 text-slate-500 cursor-not-allowed rounded-lg px-3.5 py-2.5 text-sm focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="flex flex-col">
+          <label for="phone" class="text-xs font-semibold text-slate-600 mb-1.5">
+            Phone <span class="text-slate-400 font-normal">(Optional)</span>
+          </label>
+          <input
+            type="tel"
+            id="phone"
+            maxlength="11"
+            placeholder="09XXXXXXXXX"
+            [(ngModel)]="phone"
+            class="w-full border border-solid border-slate-300 bg-slate-50/50 rounded-lg px-3.5 py-2.5 text-sm text-slate-800 transition-all focus:border-[#7B1113] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7B1113]/15"
+          />
+        </div>
+        <div class="flex flex-col">
+          <label for="unit" class="text-xs font-semibold text-slate-600 mb-1.5">
+            {{ isStudent ? 'Program' : 'Unit' }}
+          </label>
+          <input
+            type="text"
+            id="unit"
+            [(ngModel)]="unit"
+            readonly
+            class="w-full border border-solid border-slate-200 bg-slate-100/70 text-slate-500 cursor-not-allowed rounded-lg px-3.5 py-2.5 text-sm focus:outline-none"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Support Details Section -->
+    <div class="mb-8">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-[#7B1113] mb-4 pb-2 border-b border-slate-200">
+        Support Details
+      </h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+        <div class="flex flex-col">
+          <label for="supportAgent" class="text-xs font-semibold text-slate-600 mb-1.5">Support Agent Email</label>
+          <input
+            type="text"
+            id="supportAgent"
+            [(ngModel)]="supportAgent"
+            readonly
+            class="w-full border border-solid border-slate-200 bg-slate-100/70 text-slate-500 cursor-not-allowed rounded-lg px-3.5 py-2.5 text-sm focus:outline-none"
+          />
+        </div>
+        <div class="flex flex-col">
+          <label for="ticketdate" class="text-xs font-semibold text-slate-600 mb-1.5">Date of Support</label>
+          <input
+            type="date"
+            id="ticketdate"
+            [(ngModel)]="ticketDate"
+            readonly
+            class="w-full border border-solid border-slate-200 bg-slate-100/70 text-slate-500 cursor-not-allowed rounded-lg px-3.5 py-2.5 text-sm focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <!-- Type of Issue -->
+      <div
+        class="mb-6 p-4 rounded-xl border transition-all"
+        [ngClass]="
+          isSubmitted && !isIssueTypeValid()
+            ? 'border-rose-400 bg-rose-50/60'
+            : 'border-slate-200/80 bg-slate-50/40'
+        "
+      >
+        <label class="text-xs font-semibold text-slate-700 block mb-3">
+          Type of Issue <span class="text-rose-600">*</span>
+          <span *ngIf="isSubmitted && !isIssueTypeValid()" class="text-rose-600 text-[11px] font-medium ml-1">
+            (Select at least one option)
+          </span>
+        </label>
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5">
+          <label class="border border-solid border-slate-300 px-3.5 py-2 rounded-lg flex items-center gap-2 cursor-pointer transition-all text-xs font-medium text-slate-700 bg-white hover:border-slate-400 has-[:checked]:border-[#7B1113] has-[:checked]:bg-[#7B1113]/5 has-[:checked]:text-[#7B1113]">
+            <input type="checkbox" [(ngModel)]="issueTypes['hardware']" class="accent-[#7B1113]" /> Hardware
+          </label>
+          <label class="border border-solid border-slate-300 px-3.5 py-2 rounded-lg flex items-center gap-2 cursor-pointer transition-all text-xs font-medium text-slate-700 bg-white hover:border-slate-400 has-[:checked]:border-[#7B1113] has-[:checked]:bg-[#7B1113]/5 has-[:checked]:text-[#7B1113]">
+            <input type="checkbox" [(ngModel)]="issueTypes['software']" class="accent-[#7B1113]" /> Software
+          </label>
+          <label class="border border-solid border-slate-300 px-3.5 py-2 rounded-lg flex items-center gap-2 cursor-pointer transition-all text-xs font-medium text-slate-700 bg-white hover:border-slate-400 has-[:checked]:border-[#7B1113] has-[:checked]:bg-[#7B1113]/5 has-[:checked]:text-[#7B1113]">
+            <input type="checkbox" [(ngModel)]="issueTypes['network']" class="accent-[#7B1113]" /> Network
+          </label>
+          <label class="border border-solid border-slate-300 px-3.5 py-2 rounded-lg flex items-center gap-2 cursor-pointer transition-all text-xs font-medium text-slate-700 bg-white hover:border-slate-400 has-[:checked]:border-[#7B1113] has-[:checked]:bg-[#7B1113]/5 has-[:checked]:text-[#7B1113]">
+            <input type="checkbox" [(ngModel)]="issueTypes['account']" class="accent-[#7B1113]" /> Account
+          </label>
+          <label
+            class="border border-solid px-3.5 py-2 rounded-lg flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-white col-span-2 sm:col-span-1 transition-all"
+            [ngClass]="OtherIssue ? 'border-[#7B1113] bg-[#7B1113]/5 text-[#7B1113]' : 'border-slate-300'"
+          >
+            <span>Other:</span>
+            <input
+              type="text"
+              [(ngModel)]="OtherIssue"
+              name="OtherIssue"
+              placeholder="Specify..."
+              class="border-b border-slate-300 bg-transparent focus:border-[#7B1113] focus:outline-none text-xs px-1 py-0.5 w-full sm:w-28 text-slate-800"
+            />
+          </label>
+        </div>
+      </div>
+
+      <!-- Support Channel -->
+      <div
+        class="mb-6 p-4 rounded-xl border transition-all"
+        [ngClass]="
+          isSubmitted && !isSupportChannelValid()
+            ? 'border-rose-400 bg-rose-50/60'
+            : 'border-slate-200/80 bg-slate-50/40'
+        "
+      >
+        <label class="text-xs font-semibold text-slate-700 block mb-3">
+          Support Channel <span class="text-rose-600">*</span>
+          <span *ngIf="isSubmitted && !isSupportChannelValid()" class="text-rose-600 text-[11px] font-medium ml-1">
+            (Select at least one option)
+          </span>
+        </label>
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5">
+          <label class="border border-solid border-slate-300 px-3.5 py-2 rounded-lg flex items-center gap-2 cursor-pointer transition-all text-xs font-medium text-slate-700 bg-white hover:border-slate-400 has-[:checked]:border-[#7B1113] has-[:checked]:bg-[#7B1113]/5 has-[:checked]:text-[#7B1113]">
+            <input type="checkbox" [(ngModel)]="supportChannels['phone']" class="accent-[#7B1113]" /> Phone
+          </label>
+          <label class="border border-solid border-slate-300 px-3.5 py-2 rounded-lg flex items-center gap-2 cursor-pointer transition-all text-xs font-medium text-slate-700 bg-white hover:border-slate-400 has-[:checked]:border-[#7B1113] has-[:checked]:bg-[#7B1113]/5 has-[:checked]:text-[#7B1113]">
+            <input type="checkbox" [(ngModel)]="supportChannels['email']" class="accent-[#7B1113]" /> Email
+          </label>
+          <label class="border border-solid border-slate-300 px-3.5 py-2 rounded-lg flex items-center gap-2 cursor-pointer transition-all text-xs font-medium text-slate-700 bg-white hover:border-slate-400 has-[:checked]:border-[#7B1113] has-[:checked]:bg-[#7B1113]/5 has-[:checked]:text-[#7B1113]">
+            <input type="checkbox" [(ngModel)]="supportChannels['chat']" class="accent-[#7B1113]" /> Chat
+          </label>
+          <label class="border border-solid border-slate-300 px-3.5 py-2 rounded-lg flex items-center gap-2 cursor-pointer transition-all text-xs font-medium text-slate-700 bg-white hover:border-slate-400 has-[:checked]:border-[#7B1113] has-[:checked]:bg-[#7B1113]/5 has-[:checked]:text-[#7B1113]">
+            <input type="checkbox" [(ngModel)]="supportChannels['onsite']" class="accent-[#7B1113]" /> On-site
+          </label>
+          <label class="border border-solid border-slate-300 px-3.5 py-2 rounded-lg flex items-center gap-2 cursor-pointer transition-all text-xs font-medium text-slate-700 bg-white hover:border-slate-400 has-[:checked]:border-[#7B1113] has-[:checked]:bg-[#7B1113]/5 has-[:checked]:text-[#7B1113]">
+            <input type="checkbox" [(ngModel)]="supportChannels['remote']" class="accent-[#7B1113]" /> Remote
+          </label>
+        </div>
+      </div>
+
+      <!-- Overall Satisfaction Rating -->
+      <div
+        class="mb-6 p-4 rounded-xl border transition-all"
+        [ngClass]="
+          isSubmitted && rating === 0
+            ? 'border-rose-400 bg-rose-50/60'
+            : 'border-slate-200/80 bg-slate-50/40'
+        "
+      >
+        <label class="text-xs font-semibold text-slate-700 block mb-3">
+          Overall Satisfaction Rating <span class="text-rose-600">*</span>
+          <span *ngIf="isSubmitted && rating === 0" class="text-rose-600 text-[11px] font-medium ml-1">
+            (Required)
+          </span>
+        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+          <label class="border border-solid border-slate-300 px-3 py-2.5 rounded-lg flex items-center gap-2 cursor-pointer transition-all text-xs font-medium text-slate-700 bg-white hover:border-slate-400 has-[:checked]:border-[#014421] has-[:checked]:bg-[#014421]/5 has-[:checked]:text-[#014421]">
+            <input type="radio" name="rating" [(ngModel)]="rating" [value]="5" class="accent-[#014421]" /> 5 - Excellent
+          </label>
+          <label class="border border-solid border-slate-300 px-3 py-2.5 rounded-lg flex items-center gap-2 cursor-pointer transition-all text-xs font-medium text-slate-700 bg-white hover:border-slate-400 has-[:checked]:border-[#014421] has-[:checked]:bg-[#014421]/5 has-[:checked]:text-[#014421]">
+            <input type="radio" name="rating" [(ngModel)]="rating" [value]="4" class="accent-[#014421]" /> 4 - Good
+          </label>
+          <label class="border border-solid border-slate-300 px-3 py-2.5 rounded-lg flex items-center gap-2 cursor-pointer transition-all text-xs font-medium text-slate-700 bg-white hover:border-slate-400 has-[:checked]:border-amber-600 has-[:checked]:bg-amber-50 has-[:checked]:text-amber-800">
+            <input type="radio" name="rating" [(ngModel)]="rating" [value]="3" class="accent-amber-600" /> 3 - Average
+          </label>
+          <label class="border border-solid border-slate-300 px-3 py-2.5 rounded-lg flex items-center gap-2 cursor-pointer transition-all text-xs font-medium text-slate-700 bg-white hover:border-slate-400 has-[:checked]:border-[#7B1113] has-[:checked]:bg-[#7B1113]/5 has-[:checked]:text-[#7B1113]">
+            <input type="radio" name="rating" [(ngModel)]="rating" [value]="2" class="accent-[#7B1113]" /> 2 - Poor
+          </label>
+          <label class="border border-solid border-slate-300 px-3 py-2.5 rounded-lg flex items-center gap-2 cursor-pointer transition-all text-xs font-medium text-slate-700 bg-white hover:border-slate-400 has-[:checked]:border-[#7B1113] has-[:checked]:bg-[#7B1113]/5 has-[:checked]:text-[#7B1113]">
+            <input type="radio" name="rating" [(ngModel)]="rating" [value]="1" class="accent-[#7B1113]" /> 1 - Very Poor
+          </label>
+        </div>
+      </div>
+
+      <!-- Detailed Performance Breakdown Matrix -->
+      <div
+        class="mb-8 p-4 rounded-xl border transition-all"
+        [ngClass]="
+          isSubmitted && !isTableRatingValid()
+            ? 'border-rose-400 bg-rose-50/60'
+            : 'border-slate-200/80 bg-slate-50/40'
+        "
+      >
+        <label class="text-xs font-semibold text-slate-700 block mb-3">
+          Detailed Performance Breakdown <span class="text-rose-600">*</span>
+          <span *ngIf="isSubmitted && !isTableRatingValid()" class="text-rose-600 text-[11px] font-medium ml-1">
+            (Please rate all criteria below)
+          </span>
+        </label>
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table class="w-full border-collapse text-xs sm:text-sm text-center min-w-[480px]">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] uppercase tracking-wider">
+                <th class="py-3 px-4 text-left font-bold">Criteria</th>
+                <th class="py-3 px-3 font-bold">Excellent</th>
+                <th class="py-3 px-3 font-bold">Good</th>
+                <th class="py-3 px-3 font-bold">Fair</th>
+                <th class="py-3 px-3 font-bold">Poor</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-700">
+              <tr class="hover:bg-slate-50/80 transition-colors" [class.bg-rose-50]="isSubmitted && !ratings.responseTime">
+                <td class="py-3 px-4 text-left font-medium text-slate-800">Response Time</td>
+                <td class="py-3 px-3"><input type="radio" name="responseTime" value="Excellent" [(ngModel)]="ratings.responseTime" class="w-4 h-4 accent-[#7B1113] cursor-pointer" /></td>
+                <td class="py-3 px-3"><input type="radio" name="responseTime" value="Good" [(ngModel)]="ratings.responseTime" class="w-4 h-4 accent-[#7B1113] cursor-pointer" /></td>
+                <td class="py-3 px-3"><input type="radio" name="responseTime" value="Fair" [(ngModel)]="ratings.responseTime" class="w-4 h-4 accent-[#7B1113] cursor-pointer" /></td>
+                <td class="py-3 px-3"><input type="radio" name="responseTime" value="Poor" [(ngModel)]="ratings.responseTime" class="w-4 h-4 accent-[#7B1113] cursor-pointer" /></td>
+              </tr>
+              <tr class="hover:bg-slate-50/80 transition-colors" [class.bg-rose-50]="isSubmitted && !ratings.technicalKnowledge">
+                <td class="py-3 px-4 text-left font-medium text-slate-800">Technical Knowledge</td>
+                <td class="py-3 px-3"><input type="radio" name="technicalKnowledge" value="Excellent" [(ngModel)]="ratings.technicalKnowledge" class="w-4 h-4 accent-[#7B1113] cursor-pointer" /></td>
+                <td class="py-3 px-3"><input type="radio" name="technicalKnowledge" value="Good" [(ngModel)]="ratings.technicalKnowledge" class="w-4 h-4 accent-[#7B1113] cursor-pointer" /></td>
+                <td class="py-3 px-3"><input type="radio" name="technicalKnowledge" value="Fair" [(ngModel)]="ratings.technicalKnowledge" class="w-4 h-4 accent-[#7B1113] cursor-pointer" /></td>
+                <td class="py-3 px-3"><input type="radio" name="technicalKnowledge" value="Poor" [(ngModel)]="ratings.technicalKnowledge" class="w-4 h-4 accent-[#7B1113] cursor-pointer" /></td>
+              </tr>
+              <tr class="hover:bg-slate-50/80 transition-colors" [class.bg-rose-50]="isSubmitted && !ratings.professionalism">
+                <td class="py-3 px-4 text-left font-medium text-slate-800">Professionalism</td>
+                <td class="py-3 px-3"><input type="radio" name="professionalism" value="Excellent" [(ngModel)]="ratings.professionalism" class="w-4 h-4 accent-[#7B1113] cursor-pointer" /></td>
+                <td class="py-3 px-3"><input type="radio" name="professionalism" value="Good" [(ngModel)]="ratings.professionalism" class="w-4 h-4 accent-[#7B1113] cursor-pointer" /></td>
+                <td class="py-3 px-3"><input type="radio" name="professionalism" value="Fair" [(ngModel)]="ratings.professionalism" class="w-4 h-4 accent-[#7B1113] cursor-pointer" /></td>
+                <td class="py-3 px-3"><input type="radio" name="professionalism" value="Poor" [(ngModel)]="ratings.professionalism" class="w-4 h-4 accent-[#7B1113] cursor-pointer" /></td>
+              </tr>
+              <tr class="hover:bg-slate-50/80 transition-colors" [class.bg-rose-50]="isSubmitted && !ratings.communication">
+                <td class="py-3 px-4 text-left font-medium text-slate-800">Communication</td>
+                <td class="py-3 px-3"><input type="radio" name="communication" value="Excellent" [(ngModel)]="ratings.communication" class="w-4 h-4 accent-[#7B1113] cursor-pointer" /></td>
+                <td class="py-3 px-3"><input type="radio" name="communication" value="Good" [(ngModel)]="ratings.communication" class="w-4 h-4 accent-[#7B1113] cursor-pointer" /></td>
+                <td class="py-3 px-3"><input type="radio" name="communication" value="Fair" [(ngModel)]="ratings.communication" class="w-4 h-4 accent-[#7B1113] cursor-pointer" /></td>
+                <td class="py-3 px-3"><input type="radio" name="communication" value="Poor" [(ngModel)]="ratings.communication" class="w-4 h-4 accent-[#7B1113] cursor-pointer" /></td>
+              </tr>
+              <tr class="hover:bg-slate-50/80 transition-colors" [class.bg-rose-50]="isSubmitted && !ratings.resolution">
+                <td class="py-3 px-4 text-left font-medium text-slate-800">Resolution Effectiveness</td>
+                <td class="py-3 px-3"><input type="radio" name="resolution" value="Excellent" [(ngModel)]="ratings.resolution" class="w-4 h-4 accent-[#7B1113] cursor-pointer" /></td>
+                <td class="py-3 px-3"><input type="radio" name="resolution" value="Good" [(ngModel)]="ratings.resolution" class="w-4 h-4 accent-[#7B1113] cursor-pointer" /></td>
+                <td class="py-3 px-3"><input type="radio" name="resolution" value="Fair" [(ngModel)]="ratings.resolution" class="w-4 h-4 accent-[#7B1113] cursor-pointer" /></td>
+                <td class="py-3 px-3"><input type="radio" name="resolution" value="Poor" [(ngModel)]="ratings.resolution" class="w-4 h-4 accent-[#7B1113] cursor-pointer" /></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Feedback / Comments -->
+      <div class="flex flex-col mb-8">
+        <label for="feedback" class="text-xs font-semibold text-slate-700 mb-1.5">
+          Feedback / Comments <span class="text-slate-400 font-normal">(Optional)</span>
+        </label>
+        <textarea
+          id="feedback"
+          rows="4"
+          [(ngModel)]="feedbackText"
+          name="feedbackText"
+          placeholder="Write your comments or suggestions here..."
+          class="w-full border border-solid border-slate-300 bg-slate-50/50 rounded-xl p-3.5 text-sm text-slate-800 transition-all focus:border-[#7B1113] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7B1113]/15 resize-y min-h-[110px]"
+        ></textarea>
+      </div>
+
+      <!-- Signature Pad -->
+      <div
+        class="p-4 sm:p-5 rounded-xl border mb-8 transition-all"
+        [ngClass]="
+          isSubmitted && !signatureImagePath
+            ? 'border-rose-400 bg-rose-50/60'
+            : 'border-slate-200 bg-slate-50/40'
+        "
+      >
+        <div class="flex items-center justify-between mb-2">
+          <label class="text-xs font-semibold text-slate-700">
+            Signature <span class="text-rose-600">*</span>
+            <span *ngIf="isSubmitted && !signatureImagePath" class="text-rose-600 text-[11px] font-medium ml-1">
+              (Please provide your signature)
+            </span>
+          </label>
+          <span class="text-[11px] text-slate-400">Sign inside the box below</span>
+        </div>
+
+        <canvas
+          #signatureCanvas
+          class="w-full h-[140px] sm:h-[160px] border border-dashed border-slate-300 rounded-xl bg-white touch-none cursor-crosshair focus:outline-none"
+        ></canvas>
+
+        <div class="flex items-center justify-end mt-3">
+          <button
+            type="button"
+            (click)="clearSignature()"
+            class="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 font-semibold text-xs !text-slate-700 !bg-white border border-solid !border-slate-300 hover:!border-[#7B1113] hover:!text-[#7B1113] hover:!bg-[#7B1113]/5 active:scale-[0.99] transition-all cursor-pointer"
+          >
+            <mat-icon class="!w-4 !h-4 !text-[15px] leading-none">ink_eraser</mat-icon>
+            <span>Clear Signature</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Submit Footer -->
+      <div class="border-t border-slate-200 pt-6 flex justify-end">
+        <button
+          type="submit"
+          (click)="submitFeedback()"
+          class="w-full md:w-auto inline-flex items-center justify-center gap-2 px-8 py-3 rounded-xl text-sm font-semibold !text-white !bg-[#014421] hover:!bg-[#013318] active:!bg-[#012913] shadow-sm transition-all active:scale-[0.99] cursor-pointer"
+        >
+          <span>Submit Feedback Report</span>
+          <mat-icon class="!w-4 !h-4 !text-[18px] leading-none">send</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

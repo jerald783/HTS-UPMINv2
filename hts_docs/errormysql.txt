@@ -1,0 +1,21 @@
+administrator@Inventory:~$podman exec -it mysql-db-2 mysql -h 127.0.0.1 -u root -pHello_World123 hts_db
+
+mysql> CREATE USER IF NOT EXISTS 'appuser'@'%' IDENTIFIED BY 'Hello_World123';
+GRANT ALL PRIVILEGES ON `hts_db`.* TO 'appuser'@'%';
+FLUSH PRIVILEGES;
+EXIT;
+
+mysql> ALTER USER 'appuser'@'%' IDENTIFIED BY 'Hello_World123';
+Query OK, 0 rows affected (0.183 sec)
+
+mysql> GRANT ALL PRIVILEGES ON `hts_db`.* TO 'appuser'@'%';
+
+Query OK, 0 rows affected (0.447 sec)
+
+mysql> FLUSH PRIVILEGES;
+Query OK, 0 rows affected, 1 warning (0.108 sec)
+
+mysql> EXIT;
+Bye
+administrator@Inventory:~$ podman restart dotnet-api
+dotnet-api

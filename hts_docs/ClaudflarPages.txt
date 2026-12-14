@@ -1,0 +1,5 @@
+npm install --save-dev wrangler
+npx wrangler login
+ npm run build
+find dist -name "index.html"
+npx wrangler pages deploy dist/frontend/browser --project-name=hts --branch=main --commit-dirty=true

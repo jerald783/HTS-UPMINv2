@@ -1,0 +1,622 @@
+<div class="w-full max-w-full overflow-x-hidden p-4 sm:p-6 relative min-h-[400px]">
+
+  <!-- Loading Spinner Overlay -->
+  <div
+    *ngIf="isLoading"
+    class="absolute inset-0 z-[60] bg-white/75 backdrop-blur-sm flex flex-col items-center justify-center gap-3 rounded-xl"
+  >
+    <mat-spinner diameter="44" class="[&_circle]:!stroke-[#014421]"></mat-spinner>
+    <span class="text-sm font-medium text-slate-600">Loading tickets...</span>
+  </div>
+
+  <!-- Header Card Container -->
+  <div class="bg-white relative overflow-hidden flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border border-slate-200 px-5 pt-5 pb-4 mb-6 rounded-xl w-full min-w-0">
+    <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#7B1113] via-[#7B1113] to-[#014421]"></div>
+
+    <!-- Title Section -->
+    <div class="min-w-0 flex-1">
+      <div class="flex items-center gap-2.5">
+        <h1 class="text-lg sm:text-xl text-[#7B1113] font-bold tracking-tight truncate m-0">
+          Ticket Requests
+        </h1>
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+          {{ showResolved ? 'Resolved' : 'Pending' }}
+        </span>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-500 m-0 mt-1 truncate">
+        Manage, assign, and track all incoming support inquiries
+      </p>
+    </div>
+
+    <!-- Actions Button & Dropdown Menu -->
+    <div class="flex items-center gap-3 shrink-0">
+      <div
+        class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex items-center gap-2 md:static md:z-auto"
+      >
+        <!-- Mobile Page Up Button -->
+        <button
+          *ngIf="showScrollTop"
+          type="button"
+          aria-label="Scroll to top"
+          title="Page Up"
+          (click)="scrollToTop()"
+          class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 active:scale-[0.98] transition-all cursor-pointer"
+        >
+          <mat-icon class="!w-5 !h-5 !text-[20px] leading-5">arrow_upward</mat-icon>
+        </button>
+
+        <button
+          mat-raised-button
+          type="button"
+          [matMenuTriggerFor]="menu"
+          class="!bg-[#014421] hover:!bg-[#013318] !text-white !rounded-full md:!rounded-xl !px-4 !h-11 md:!h-10 border border-white/15 md:border-0 active:scale-[0.98] md:active:scale-100 transition-all"
+        >
+          <mat-icon class="mr-1.5 text-[18px] w-[18px] h-[18px] flex items-center justify-center">
+            tune
+          </mat-icon>
+          <span class="font-medium text-xs md:text-sm">Filter & Actions</span>
+        </button>
+      </div>
+
+      <mat-menu
+        #menu="matMenu"
+        xPosition="before"
+        yPosition="below"
+        class="custom-professional-menu"
+      >
+        <div class="px-4 py-3 w-72" (click)="$event.stopPropagation()">
+          <p class="text-xs font-bold text-slate-400 uppercase tracking-wider m-0 mb-3">
+            Filter by Assignment Window
+          </p>
+
+          <mat-form-field appearance="outline" class="w-full compact-form-field">
+            <mat-label>From Date</mat-label>
+            <input
+              matInput
+              [matDatepicker]="pickerFrom"
+              [(ngModel)]="filterDate.from"
+            />
+            <mat-datepicker-toggle matSuffix [for]="pickerFrom"></mat-datepicker-toggle>
+            <mat-datepicker #pickerFrom></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="w-full compact-form-field mt-2">
+            <mat-label>To Date</mat-label>
+            <input
+              matInput
+              [matDatepicker]="pickerTo"
+              [(ngModel)]="filterDate.to"
+            />
+            <mat-datepicker-toggle matSuffix [for]="pickerTo"></mat-datepicker-toggle>
+            <mat-datepicker #pickerTo></mat-datepicker>
+          </mat-form-field>
+
+          <div class="flex justify-end gap-2 mt-3 pt-2 border-t border-slate-100">
+            <button
+              mat-button
+              type="button"
+              class="!text-xs !text-slate-600"
+              (click)="clearDateFilter()"
+            >
+              Clear
+            </button>
+            <button
+              mat-flat-button
+              type="button"
+              class="!bg-[#014421] hover:!bg-[#013318] !text-white !text-xs !rounded-lg"
+              (click)="applyDateFilter()"
+            >
+              Apply
+            </button>
+          </div>
+        </div>
+
+        <mat-divider class="my-1"></mat-divider>
+
+        <button
+          mat-menu-item
+          type="button"
+          (click)="toggleResolved()"
+          class="!flex items-center"
+        >
+          <mat-icon class="text-slate-600 mr-2">
+            {{ showResolved ? "pending_actions" : "task_alt" }}
+          </mat-icon>
+          <span class="text-slate-700 font-medium text-xs sm:text-sm">
+            {{ showResolved ? "View Pending Tickets" : "View Resolved Tickets" }}
+          </span>
+        </button>
+
+        <button
+          mat-menu-item
+          type="button"
+          (click)="downloadCSV()"
+          [disabled]="dataSource.data.length === 0"
+          class="!flex items-center text-slate-700 disabled:text-slate-400"
+        >
+          <mat-icon class="text-slate-600 mr-2">download</mat-icon>
+          <span class="font-medium text-xs sm:text-sm">Download CSV Report</span>
+        </button>
+      </mat-menu>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="w-full">
+    <!-- Desktop Table View -->
+    <div class="hidden md:block w-full">
+      <div class="w-full bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
+        <!-- Scrollable Table Container (Horizontal + Vertical) -->
+        <div class="w-full max-h-[560px] overflow-auto relative">
+          <table mat-table [dataSource]="dataSource" matSort class="w-full border-collapse">
+
+            <!-- Ticket Number -->
+            <ng-container matColumnDef="TicketNumber">
+              <th mat-header-cell *matHeaderCellDef class="!bg-slate-50 !text-slate-500 !text-[11px] !font-bold !uppercase !tracking-wider !py-3.5 !px-4 whitespace-nowrap border-b border-slate-200">
+                Ticket #
+              </th>
+              <td mat-cell *matCellDef="let dataItem" class="!py-3.5 !px-4 whitespace-nowrap">
+                <span class="font-mono text-xs font-semibold text-slate-800 bg-slate-100 px-2 py-1 rounded-md border border-slate-200/70">
+                  {{ dataItem.TicketNumber }}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Request Date -->
+            <ng-container matColumnDef="RequestDate">
+              <th mat-header-cell *matHeaderCellDef class="!bg-slate-50 !text-slate-500 !text-[11px] !font-bold !uppercase !tracking-wider !py-3.5 !px-4 whitespace-nowrap border-b border-slate-200">
+                Request Date
+              </th>
+              <td mat-cell *matCellDef="let dataItem" class="!py-3.5 !px-4 whitespace-nowrap">
+                <div class="text-xs font-medium text-slate-800">
+                  {{ dataItem.RequestDate | date: "MMM d, y" }}
+                </div>
+                <div class="text-[11px] text-slate-400">
+                  {{ dataItem.RequestDate | date: "hh:mm a" }}
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Client -->
+            <ng-container matColumnDef="FullName">
+              <th mat-header-cell *matHeaderCellDef class="!bg-slate-50 !text-slate-500 !text-[11px] !font-bold !uppercase !tracking-wider !py-3.5 !px-4 whitespace-nowrap border-b border-slate-200">
+                Client
+              </th>
+              <td mat-cell *matCellDef="let dataItem" class="!py-3.5 !px-4">
+                <div class="text-xs font-semibold text-slate-800 whitespace-nowrap">
+                  {{ dataItem.FullName }}
+                </div>
+                <div *ngIf="dataItem.Location" class="text-[11px] text-slate-400 truncate max-w-[140px]">
+                  {{ dataItem.Location }}
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Help Topic -->
+            <ng-container matColumnDef="HelpTopic">
+              <th mat-header-cell *matHeaderCellDef class="!bg-slate-50 !text-slate-500 !text-[11px] !font-bold !uppercase !tracking-wider !py-3.5 !px-4 border-b border-slate-200">
+                Help Topic
+              </th>
+              <td mat-cell *matCellDef="let dataItem" class="!py-3.5 !px-4 min-w-[200px] max-w-[260px]">
+                <p class="text-xs text-slate-700 font-medium line-clamp-2 m-0 leading-relaxed" [title]="dataItem.HelpTopic">
+                  {{ dataItem.HelpTopic }}
+                </p>
+              </td>
+            </ng-container>
+
+            <!-- Priority -->
+            <ng-container matColumnDef="PriorityLevel">
+              <th mat-header-cell *matHeaderCellDef class="!bg-slate-50 !text-slate-500 !text-[11px] !font-bold !uppercase !tracking-wider !py-3.5 !px-4 whitespace-nowrap border-b border-slate-200">
+                Priority
+              </th>
+              <td mat-cell *matCellDef="let dataItem" class="!py-3.5 !px-4 whitespace-nowrap">
+                <span
+                  class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold"
+                  [ngClass]="{
+                    'bg-emerald-50 text-emerald-700 border border-emerald-200/70': dataItem.PriorityLevel === 'Low',
+                    'bg-amber-50 text-amber-700 border border-amber-200/70': dataItem.PriorityLevel === 'Medium',
+                    'bg-rose-50 text-rose-700 border border-rose-200/70': dataItem.PriorityLevel === 'High'
+                  }"
+                >
+                  <span
+                    class="w-1.5 h-1.5 rounded-full"
+                    [ngClass]="{
+                      'bg-emerald-500': dataItem.PriorityLevel === 'Low',
+                      'bg-amber-500': dataItem.PriorityLevel === 'Medium',
+                      'bg-rose-500': dataItem.PriorityLevel === 'High'
+                    }"
+                  ></span>
+                  {{ dataItem.PriorityLevel }}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Status -->
+            <ng-container matColumnDef="CurrentStatus">
+              <th mat-header-cell *matHeaderCellDef class="!bg-slate-50 !text-slate-500 !text-[11px] !font-bold !uppercase !tracking-wider !py-3.5 !px-4 whitespace-nowrap border-b border-slate-200">
+                Status
+              </th>
+              <td mat-cell *matCellDef="let dataItem" class="!py-3.5 !px-4 whitespace-nowrap">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200/80">
+                  {{ dataItem.CurrentStatus }}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Due Date -->
+            <ng-container matColumnDef="DueDate">
+              <th mat-header-cell *matHeaderCellDef class="!bg-slate-50 !text-slate-500 !text-[11px] !font-bold !uppercase !tracking-wider !py-3.5 !px-4 whitespace-nowrap border-b border-slate-200">
+                Due Date
+              </th>
+              <td mat-cell *matCellDef="let dataItem" class="!py-3.5 !px-4 whitespace-nowrap">
+                <div class="text-xs font-medium text-slate-800">
+                  {{ dataItem.DueDate | date: "MMM d, y" }}
+                </div>
+                <div class="text-[11px] text-slate-400">
+                  {{ dataItem.DueDate | date: "hh:mm a" }}
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Overdue -->
+            <ng-container matColumnDef="Overdue">
+              <th mat-header-cell *matHeaderCellDef class="!bg-slate-50 !text-slate-500 !text-[11px] !font-bold !uppercase !tracking-wider !py-3.5 !px-4 whitespace-nowrap border-b border-slate-200">
+                Overdue
+              </th>
+              <td mat-cell *matCellDef="let dataItem" class="!py-3.5 !px-4 whitespace-nowrap">
+                <span
+                  class="text-xs font-semibold px-2 py-0.5 rounded"
+                  [ngClass]="
+                    dataItem.Overdue
+                      ? 'bg-red-50 text-red-600'
+                      : 'text-slate-500'
+                  "
+                >
+                  {{ dataItem.Overdue ? "Yes" : "No" }}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- SLA Timer -->
+            <ng-container matColumnDef="SLA">
+              <th mat-header-cell *matHeaderCellDef class="!bg-slate-50 !text-slate-500 !text-[11px] !font-bold !uppercase !tracking-wider !py-3.5 !px-4 whitespace-nowrap border-b border-slate-200">
+                SLA Timer
+              </th>
+              <td mat-cell *matCellDef="let dataItem" class="!py-3.5 !px-4 whitespace-nowrap">
+                <span
+                  class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md"
+                  [ngClass]="{
+                    'text-emerald-700 bg-emerald-50': getSlaClass(dataItem) === 'sla-normal',
+                    'text-amber-700 bg-amber-50': getSlaClass(dataItem) === 'sla-warning',
+                    'text-rose-700 bg-rose-50 font-bold': getSlaClass(dataItem) === 'sla-overdue'
+                  }"
+                >
+                  <mat-icon class="!w-3.5 !h-3.5 !text-[14px] leading-none">schedule</mat-icon>
+                  {{ getRemainingTime(dataItem) }}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Agent (Compact, Clean Select) -->
+            <ng-container matColumnDef="Agent">
+              <th mat-header-cell *matHeaderCellDef class="!bg-slate-50 !text-slate-500 !text-[11px] !font-bold !uppercase !tracking-wider !py-3.5 !px-4 whitespace-nowrap border-b border-slate-200">
+                Assigned Agent
+              </th>
+              <td mat-cell *matCellDef="let dataItem" class="!py-3.5 !px-4 whitespace-nowrap">
+                <div class="relative w-44">
+                  <select
+                    [(ngModel)]="dataItem.AgentAssigned"
+                    (ngModelChange)="assignAgentToTicket(dataItem)"
+                    aria-label="Assign agent"
+                    class="w-full appearance-none bg-white hover:bg-slate-50 border border-slate-300 focus:border-[#014421] focus:ring-2 focus:ring-[#014421]/15 rounded-lg pl-3 pr-8 py-1.5 text-xs font-medium text-slate-700 outline-none transition-all cursor-pointer truncate"
+                    [ngClass]="{ 'text-slate-400 italic': !dataItem.AgentAssigned }"
+                  >
+                    <option [ngValue]="null" disabled>Unassigned</option>
+                    <option *ngFor="let agent of agents" [ngValue]="agent.Email" class="text-slate-800 not-italic">
+                      {{ agent.FullName }}
+                    </option>
+                  </select>
+                  <mat-icon class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 !w-4 !h-4 !text-[16px] text-slate-400">
+                    expand_more
+                  </mat-icon>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Actions -->
+            <ng-container matColumnDef="Actions">
+              <th mat-header-cell *matHeaderCellDef class="!bg-slate-50 !text-slate-500 !text-[11px] !font-bold !uppercase !tracking-wider !py-3.5 !px-4 text-right whitespace-nowrap border-b border-slate-200">
+                Actions
+              </th>
+              <td mat-cell *matCellDef="let dataItem" class="!py-3.5 !px-4 text-right whitespace-nowrap">
+<button
+  type="button"
+  (click)="openTicketDetails(dataItem)"
+  class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-solid !border-[#7B1113] !text-[#7B1113] !bg-white hover:!bg-[#7B1113] hover:!text-white active:!bg-[#5e0d0e] transition-colors cursor-pointer"
+>
+  <mat-icon class="!w-3.5 !h-3.5 !text-[14px] leading-none">visibility</mat-icon>
+  <span>View</span>
+</button>
+              </td>
+            </ng-container>
+
+            <!-- Header & Row Definitions -->
+            <tr
+              mat-header-row
+              *matHeaderRowDef="displayedColumns; sticky: true"
+              class="z-20"
+            ></tr>
+            <tr
+              mat-row
+              *matRowDef="let row; columns: displayedColumns"
+              class="hover:bg-slate-50/90 transition-colors border-b border-slate-100 last:border-b-0"
+            ></tr>
+
+            <!-- Empty State -->
+            <tr class="mat-row" *matNoDataRow>
+              <td
+                class="mat-cell text-center py-16"
+                [attr.colspan]="displayedColumns.length"
+              >
+                <div class="flex flex-col items-center justify-center gap-2 text-slate-400">
+                  <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mb-1">
+                    <mat-icon class="!h-6 !w-6 text-2xl text-slate-400">inbox</mat-icon>
+                  </div>
+                  <div class="text-sm font-semibold text-slate-700">
+                    No tickets found
+                  </div>
+                  <p class="text-xs text-slate-500 max-w-sm mx-auto m-0">
+                    There are no tickets matching your current filter view. Try adjusting the date range or switching status views.
+                  </p>
+                </div>
+              </td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- Paginator -->
+        <div class="border-t border-slate-200 bg-slate-50/50">
+          <mat-paginator
+            [pageSizeOptions]="[5, 10, 25]"
+            showFirstLastButtons
+            class="!bg-transparent"
+          ></mat-paginator>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Card View -->
+    <div class="block md:hidden space-y-3.5">
+      <div
+        *ngIf="dataSource.filteredData.length === 0"
+        class="bg-white rounded-xl p-10 border border-slate-200 text-center"
+      >
+        <div class="flex flex-col items-center justify-center gap-2 text-slate-400">
+          <mat-icon class="!h-12 !w-12 text-4xl text-slate-300">inbox</mat-icon>
+          <div class="text-sm font-semibold text-slate-700">No tickets found</div>
+          <p class="text-xs text-slate-500 max-w-xs mx-auto m-0">
+            Try modifying your date ranges or selection criteria.
+          </p>
+        </div>
+      </div>
+
+      <div
+        class="bg-white rounded-xl p-4 border border-slate-200 space-y-3"
+        *ngFor="let dataItem of dataSource.filteredData"
+      >
+        <!-- Card Top Bar -->
+        <div class="flex justify-between items-start gap-2 pb-2.5 border-b border-slate-100">
+          <div>
+            <span class="font-mono text-xs font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded">
+              {{ dataItem.TicketNumber }}
+            </span>
+            <div class="text-[11px] text-slate-400 mt-1">
+              {{ dataItem.RequestDate | date: "MMM d, y · hh:mm a" }}
+            </div>
+          </div>
+
+          <span
+            class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md shrink-0"
+            [ngClass]="{
+              'text-emerald-700 bg-emerald-50': getSlaClass(dataItem) === 'sla-normal',
+              'text-amber-700 bg-amber-50': getSlaClass(dataItem) === 'sla-warning',
+              'text-rose-700 bg-rose-50 font-bold': getSlaClass(dataItem) === 'sla-overdue'
+            }"
+          >
+            {{ getRemainingTime(dataItem) }}
+          </span>
+        </div>
+
+        <!-- Client & Topic -->
+        <div class="space-y-1.5 text-xs">
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">Client:</span>
+            <span class="font-semibold text-slate-800 text-right">{{ dataItem.FullName }}</span>
+          </div>
+          <div>
+            <span class="text-slate-500 block mb-0.5">Help Topic:</span>
+            <p class="text-slate-800 font-medium m-0 leading-snug">{{ dataItem.HelpTopic }}</p>
+          </div>
+        </div>
+
+        <!-- Badges -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span
+            class="px-2.5 py-0.5 rounded-full text-xs font-semibold"
+            [ngClass]="{
+              'bg-emerald-50 text-emerald-700': dataItem.PriorityLevel === 'Low',
+              'bg-amber-50 text-amber-700': dataItem.PriorityLevel === 'Medium',
+              'bg-rose-50 text-rose-700': dataItem.PriorityLevel === 'High'
+            }"
+          >
+            {{ dataItem.PriorityLevel }} Priority
+          </span>
+
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">
+            {{ dataItem.CurrentStatus }}
+          </span>
+
+          <span
+            *ngIf="dataItem.Overdue"
+            class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-600"
+          >
+            Overdue
+          </span>
+        </div>
+
+        <!-- Agent Selector -->
+        <div class="pt-1">
+          <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">
+            Assigned Agent
+          </label>
+          <div class="relative">
+            <select
+              [(ngModel)]="dataItem.AgentAssigned"
+              (ngModelChange)="assignAgentToTicket(dataItem)"
+              class="w-full appearance-none bg-slate-50 border border-slate-300 focus:border-[#014421] rounded-lg pl-3 pr-8 py-2 text-xs font-medium text-slate-800 outline-none"
+            >
+              <option [ngValue]="null" disabled>Select an agent...</option>
+              <option *ngFor="let agent of agents" [ngValue]="agent.Email">
+                {{ agent.FullName }}
+              </option>
+            </select>
+            <mat-icon class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 !w-4 !h-4 !text-[16px] text-slate-400">
+              expand_more
+            </mat-icon>
+          </div>
+        </div>
+
+        <!-- Footer Info & Action -->
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+          <span class="text-slate-500">
+            Due: <strong class="text-slate-700 font-medium">{{ dataItem.DueDate | date: "MMM d, hh:mm a" }}</strong>
+          </span>
+
+          <button
+            type="button"
+            (click)="openTicketDetails(dataItem)"
+            class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-[#7B1113] text-[#7B1113] hover:bg-[#7B1113] hover:text-white transition-colors"
+          >
+            View Details
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Ticket Details Modal -->
+<div
+  *ngIf="selectedTicket"
+  class="fixed inset-0 z-[150] flex items-center justify-center p-4 overflow-hidden"
+>
+  <div
+    class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
+    (click)="closeTicketDetailsModal()"
+  ></div>
+
+  <div
+    class="relative z-10 w-full max-w-lg bg-white rounded-2xl overflow-hidden border border-slate-200 flex flex-col max-h-[90vh]"
+  >
+    <!-- Modal Header -->
+    <div class="bg-[#7B1113] text-white flex justify-between items-center px-6 py-4 shrink-0">
+      <div class="flex items-center gap-2.5">
+        <mat-icon class="!w-5 !h-5 flex items-center justify-center">confirmation_number</mat-icon>
+        <div>
+          <h4 class="font-semibold m-0 text-sm sm:text-base tracking-wide">
+            {{ selectedTicket?.TicketNumber }}
+          </h4>
+          <span class="text-[11px] text-white/75 block">Ticket Request Details</span>
+        </div>
+      </div>
+      <button
+        type="button"
+        aria-label="Close modal"
+        class="w-8 h-8 rounded-lg flex items-center justify-center border-none bg-white/10 hover:bg-white/20 text-white cursor-pointer transition-colors outline-none"
+        (click)="closeTicketDetailsModal()"
+      >
+        <mat-icon class="!w-4 !h-4 !text-[18px]">close</mat-icon>
+      </button>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="p-6 bg-white overflow-y-auto space-y-5 text-sm text-slate-700">
+      <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
+        <span class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+          Help Topic
+        </span>
+        <span class="text-slate-900 font-semibold text-sm leading-snug block">
+          {{ selectedTicket?.HelpTopic }}
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <span class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">Client</span>
+          <span class="text-slate-900 font-medium mt-0.5 block">{{ selectedTicket?.FullName }}</span>
+        </div>
+
+        <div>
+          <span class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">Office / Course</span>
+          <span class="text-slate-900 font-medium mt-0.5 block">{{ selectedTicket?.Location || "Not Specified" }}</span>
+        </div>
+
+        <div>
+          <span class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">Date Requested</span>
+          <span class="text-slate-900 font-medium mt-0.5 block">
+            {{ selectedTicket?.RequestDate | date: "MMM d, y · hh:mm a" }}
+          </span>
+        </div>
+
+        <div>
+          <span class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">Target Due Date</span>
+          <span class="text-slate-900 font-medium mt-0.5 block">
+            {{ selectedTicket?.DueDate | date: "MMM d, y · hh:mm a" }}
+          </span>
+        </div>
+
+        <div>
+          <span class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">Priority Level</span>
+          <span
+            class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold mt-1"
+            [ngClass]="{
+              'bg-emerald-50 text-emerald-700': selectedTicket?.PriorityLevel === 'Low',
+              'bg-amber-50 text-amber-700': selectedTicket?.PriorityLevel === 'Medium',
+              'bg-rose-50 text-rose-700': selectedTicket?.PriorityLevel === 'High'
+            }"
+          >
+            {{ selectedTicket?.PriorityLevel }}
+          </span>
+        </div>
+
+        <div>
+          <span class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">Current Status</span>
+          <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-800 mt-1">
+            {{ selectedTicket?.CurrentStatus }}
+          </span>
+        </div>
+
+        <div>
+          <span class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">Overdue Status</span>
+          <span
+            class="font-semibold mt-0.5 block"
+            [ngClass]="selectedTicket?.Overdue ? 'text-rose-600' : 'text-slate-900'"
+          >
+            {{ selectedTicket?.Overdue ? "Yes (Overdue)" : "No" }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Footer -->
+    <div class="bg-slate-50 border-t border-slate-200/80 px-6 py-3.5 flex justify-end shrink-0">
+      <button
+        type="button"
+        class="px-4 py-2 border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg bg-white hover:bg-slate-100 transition-all cursor-pointer outline-none"
+        (click)="closeTicketDetailsModal()"
+      >
+        Close
+      </button>
+    </div>
+  </div>
+</div>

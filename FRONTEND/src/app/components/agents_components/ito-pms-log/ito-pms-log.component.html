@@ -1,0 +1,359 @@
+<!-- Fixed Navbar (Hidden on Print) -->
+<app-ito-headers
+  class="fixed top-0 left-0 right-0 z-[1000] bg-white border-b border-slate-200 block print:hidden"
+></app-ito-headers>
+
+<div class="min-h-screen bg-slate-100 py-8 px-4 sm:px-6 font-sans text-slate-800 print:min-h-0 print:bg-white print:p-0 print:text-black">
+  <div class="max-w-6xl mx-auto space-y-6 print:max-w-none print:space-y-3">
+    <br class="print:hidden">
+
+    <!-- Back Button (Hidden on Print) -->
+    <button (click)="goBack()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-700 rounded-lg font-medium text-xs transition-all cursor-pointer print:hidden">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+      Back to List
+    </button>
+
+    <!-- Sticky Action Bar (Hidden on Print) -->
+    <div class="sticky top-4 z-20 bg-white/90 backdrop-blur-md p-3.5 rounded-2xl border border-slate-300/80 shadow-lg shadow-slate-200/50 flex flex-wrap items-center justify-between gap-3 print:hidden">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#7B1113]/10 text-[#7B1113] font-bold text-sm">
+          IT
+        </span>
+        <span class="font-semibold text-slate-700 text-sm hidden sm:inline">Preventive Maintenance Portal</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button (click)="saveLog()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#014421] hover:bg-[#01361a] active:scale-95 text-white rounded-lg font-medium text-xs transition-all shadow-sm cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+          Save Log
+        </button>
+        <button (click)="autoPassAll()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#F3AA2C] hover:bg-[#d99520] active:scale-95 text-white rounded-lg font-medium text-xs transition-all shadow-sm cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Auto-Pass Active
+        </button>
+        <button (click)="exportCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 rounded-lg font-medium text-xs transition-all border border-slate-300 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Export CSV
+        </button>
+        <button (click)="printForm()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#7B1113] hover:bg-[#630e0f] active:scale-95 text-white rounded-lg font-medium text-xs transition-all shadow-sm cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          Print Form
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Document Sheet -->
+    <!-- Main Document Sheet -->
+    <div class="bg-white rounded-2xl border border-slate-300/90 shadow-xl p-6 sm:p-8 space-y-6 print:rounded-none print:border-none print:shadow-none print:p-0 print:space-y-3">
+      
+      <!-- Top Decorative Accent Bar (Hidden on Print) -->
+      <div class="h-2 w-full bg-gradient-to-r from-[#7B1113] via-[#a3191c] to-[#005A36] rounded-t-xl -mt-6 -mx-6 sm:-mt-8 sm:-mx-8 mb-6 print:hidden"></div>
+
+      <!-- Document Header -->
+      <header class="text-center pb-5 border-b-2 border-slate-300 print:border-black print:pb-2.5">
+        <div class="space-y-0.5">
+          <h1 class="text-xl sm:text-2xl font-black text-[#7B1113] tracking-wide uppercase print:text-lg">
+            University of the Philippines Mindanao
+          </h1>
+          <h2 class="text-sm sm:text-base font-bold text-[#005A36] tracking-wider uppercase print:text-xs">
+            Information Technology Office — Batch ICT Preventive Maintenance Log
+          </h2>
+        </div>
+        <div class="mt-2.5 inline-flex items-center gap-2 px-3 py-1 bg-slate-100 rounded-full text-xs font-mono font-semibold text-slate-700 border border-slate-300 print:mt-1.5 print:bg-transparent print:border-black print:rounded-none print:py-0.5 print:text-[10px]">
+          <span>Document Code:</span>
+          <span class="text-[#7B1113] font-bold">{{ documentCode }}</span>
+        </div>
+      </header>
+
+      <!-- Batch / Session Details Section -->
+      <section class="space-y-3 print:space-y-1.5 print:break-inside-avoid">
+        <div class="flex items-center gap-2 text-xs font-bold text-[#7B1113] uppercase tracking-wider print:text-[10px]">
+          <span class="w-2 h-2 rounded-full bg-[#7B1113] print:hidden"></span>
+          Batch / Session Details
+        </div>
+        
+        <!-- Clean 2x2 Grid with Unified Black Borders on Print -->
+        <div class="grid grid-cols-1 md:grid-cols-2 print:grid-cols-2 gap-3 print:gap-0 print:border print:border-black">
+          <!-- Department -->
+          <div class="bg-slate-50/80 border border-slate-300 rounded-xl p-2.5 print:bg-white print:border-x-0 print:border-t-0 print:border-b print:border-r print:border-black print:rounded-none print:px-2.5 print:py-1.5">
+            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-0.5 print:text-[8px] print:text-slate-600">Department / Unit / Lab Name</label>
+            <input type="text" [(ngModel)]="session.department" placeholder="e.g. Interactive Media Lab" class="w-full bg-transparent border-none text-sm font-medium text-slate-800 focus:outline-none print:hidden" />
+            <div class="hidden print:block text-xs font-bold text-black min-h-[16px]">{{ session.department || '—' }}</div>
+          </div>
+
+          <!-- Building / Room -->
+          <div class="bg-slate-50/80 border border-slate-300 rounded-xl p-2.5 print:bg-white print:border-x-0 print:border-t-0 print:border-b print:border-black print:rounded-none print:px-2.5 print:py-1.5">
+            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-0.5 print:text-[8px] print:text-slate-600">Building / Room</label>
+            <input type="text" [(ngModel)]="session.buildingRoom" placeholder="e.g. EBL Hall Room 204" class="w-full bg-transparent border-none text-sm font-medium text-slate-800 focus:outline-none print:hidden" />
+            <div class="hidden print:block text-xs font-bold text-black min-h-[16px]">{{ session.buildingRoom || '—' }}</div>
+          </div>
+
+          <!-- Custodian -->
+          <div class="bg-slate-50/80 border border-slate-300 rounded-xl p-2.5 print:bg-white print:border-none print:border-r print:border-black print:rounded-none print:px-2.5 print:py-1.5">
+            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-0.5 print:text-[8px] print:text-slate-600">Primary Custodian / Lab Tech</label>
+            <input type="text" [(ngModel)]="session.custodian" placeholder="e.g. Juan Dela Cruz" class="w-full bg-transparent border-none text-sm font-medium text-slate-800 focus:outline-none print:hidden" />
+            <div class="hidden print:block text-xs font-bold text-black min-h-[16px]">{{ session.custodian || '—' }}</div>
+          </div>
+
+          <!-- Servicing Date -->
+          <div class="bg-slate-50/80 border border-slate-300 rounded-xl p-2.5 print:bg-white print:border-none print:rounded-none print:px-2.5 print:py-1.5">
+            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-0.5 print:text-[8px] print:text-slate-600">Servicing Date</label>
+            <input type="date" [(ngModel)]="session.servicingDate" class="w-full bg-transparent border-none text-sm font-medium text-slate-800 focus:outline-none print:hidden" />
+            <div class="hidden print:block text-xs font-bold text-black min-h-[16px]">{{ session.servicingDate ? (session.servicingDate | date:'MMMM d, y') : '—' }}</div>
+          </div>
+        </div>
+
+        <!-- Maintenance Class -->
+        <div class="flex flex-wrap items-center gap-3 bg-slate-50/80 border border-slate-300 rounded-xl p-2.5 print:bg-white print:border-black print:rounded-none print:py-1.5 print:px-2.5">
+          <span class="text-xs font-bold text-slate-700 uppercase tracking-wider print:text-[9px] print:text-black">Maintenance Class:</span>
+          <div class="flex flex-wrap gap-2 print:gap-5">
+            <label *ngFor="let mClass of maintenanceClasses" class="inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-slate-300 rounded-lg cursor-pointer text-xs font-medium text-slate-700 has-[:checked]:bg-[#7B1113]/5 has-[:checked]:border-[#7B1113] has-[:checked]:text-[#7B1113] print:border-none print:p-0 print:text-[10px] print:text-black">
+              <input type="radio" name="mClass" [value]="mClass" [(ngModel)]="session.maintenanceClass" class="accent-[#7B1113] w-3.5 h-3.5 print:hidden" />
+              <span class="hidden print:inline-block font-mono font-bold">
+                {{ session.maintenanceClass === mClass ? '[✓]' : '[ ]' }}
+              </span>
+              <span [class.font-bold]="session.maintenanceClass === mClass">{{ mClass }}</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Legend Box -->
+      <section class="bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs space-y-1.5 print:bg-white print:border-black print:rounded-none print:p-2 print:text-[9px] print:break-inside-avoid">
+        <div class="font-bold text-slate-700 uppercase tracking-wider text-[11px] print:text-[9px] print:text-black">Checklist Key</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 print:grid-cols-2 gap-2 print:gap-1 text-slate-600 print:text-black">
+          <div class="flex items-center gap-1.5"><span class="font-bold text-slate-900 bg-slate-200 px-1.5 py-0.5 rounded text-[10px] print:border print:border-black print:bg-white print:rounded-none print:py-0">HW</span> Physical inspection & dust removal.</div>
+          <div class="flex items-center gap-1.5"><span class="font-bold text-slate-900 bg-slate-200 px-1.5 py-0.5 rounded text-[10px] print:border print:border-black print:bg-white print:rounded-none print:py-0">OS</span> Patches, endpoint security & TRIM.</div>
+          <div class="flex items-center gap-1.5"><span class="font-bold text-slate-900 bg-slate-200 px-1.5 py-0.5 rounded text-[10px] print:border print:border-black print:bg-white print:rounded-none print:py-0">SEC</span> Software audit & malware scan.</div>
+          <div class="flex items-center gap-1.5"><span class="font-bold text-slate-900 bg-slate-200 px-1.5 py-0.5 rounded text-[10px] print:border print:border-black print:bg-white print:rounded-none print:py-0">STATUS</span> [P] Pass | [W] Warranty | [J] Job Order | [U] Unserviceable</div>
+        </div>
+      </section>
+
+      <!-- Equipment Data Table -->
+      <section>
+        <div class="overflow-x-auto rounded-xl border border-slate-300 shadow-sm print:overflow-visible print:border-black print:rounded-none print:shadow-none">
+          <table class="w-full border-collapse text-xs text-left print:text-[9.5px]">
+            <thead class="print:table-header-group">
+              <tr class="bg-slate-100/90 text-slate-700 font-bold border-b border-slate-300 uppercase tracking-wider text-[11px] print:bg-slate-200 print:text-black print:border-black print:text-[8.5px]">
+                <th class="p-2 text-center w-8 border-r border-slate-300 print:border-black">#</th>
+                <th class="p-2 border-r border-slate-300 print:border-black">Property Tag</th>
+                <th class="p-2 border-r border-slate-300 print:border-black">Serial Number</th>
+                <th class="p-2 border-r border-slate-300 print:border-black">Device Model / Hostname</th>
+                <th class="p-2 text-center w-10 border-r border-slate-300 print:border-black">HW</th>
+                <th class="p-2 text-center w-10 border-r border-slate-300 print:border-black">OS</th>
+                <th class="p-2 text-center w-10 border-r border-slate-300 print:border-black">SEC</th>
+                <th class="p-2 w-28 print:w-20 border-r border-slate-300 print:border-black">Status</th>
+                <th class="p-2 border-r border-slate-300 print:border-none">Specific Issues / Remarks</th>
+                <th class="p-2 text-center w-8 print:hidden"></th>
+                <th class="p-2 text-center w-8 print:hidden"></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 print:divide-black">
+              <tr *ngFor="let item of items; let i = index" class="hover:bg-slate-50/80 transition-colors print:break-inside-avoid">
+                <!-- Index -->
+                <td class="p-1.5 text-center font-mono font-semibold text-slate-500 bg-slate-50/50 border-r border-slate-300 print:border-black print:bg-transparent print:text-black">
+                  {{ (i + 1 < 10 ? '0' : '') + (i + 1) }}
+                </td>
+
+                <!-- Property Tag -->
+                <td class="p-1 border-r border-slate-300 print:border-black">
+                  <input type="text" [(ngModel)]="item.propertyTag" placeholder="Tag Sticker" class="w-full bg-transparent px-1.5 py-0.5 focus:bg-white focus:ring-1 focus:ring-[#7B1113] rounded outline-none font-mono print:hidden" />
+                  <span class="hidden print:block font-mono px-1 break-all">{{ item.propertyTag }}</span>
+                </td>
+
+                <!-- Serial Number -->
+                <td class="p-1 border-r border-slate-300 print:border-black">
+                  <input type="text" [(ngModel)]="item.serialNumber" placeholder="Serial No." class="w-full bg-transparent px-1.5 py-0.5 focus:bg-white focus:ring-1 focus:ring-[#7B1113] rounded outline-none font-mono print:hidden" />
+                  <span class="hidden print:block font-mono px-1 break-all">{{ item.serialNumber }}</span>
+                </td>
+
+                <!-- Device Model -->
+                <td class="p-1 border-r border-slate-300 print:border-black">
+                  <input type="text" [(ngModel)]="item.deviceModel" placeholder="Model / Hostname" class="w-full bg-transparent px-1.5 py-0.5 focus:bg-white focus:ring-1 focus:ring-[#7B1113] rounded outline-none print:hidden" />
+                  <span class="hidden print:block px-1 break-words">{{ item.deviceModel }}</span>
+                </td>
+
+                <!-- HW Checkbox -->
+                <td class="p-1 text-center border-r border-slate-300 print:border-black">
+                  <input type="checkbox" [(ngModel)]="item.hw" class="w-4 h-4 accent-[#7B1113] rounded cursor-pointer print:hidden" />
+                  <span class="hidden print:inline-block font-bold text-xs">{{ item.hw ? '✓' : '' }}</span>
+                </td>
+
+                <!-- OS Checkbox -->
+                <td class="p-1 text-center border-r border-slate-300 print:border-black">
+                  <input type="checkbox" [(ngModel)]="item.os" class="w-4 h-4 accent-[#7B1113] rounded cursor-pointer print:hidden" />
+                  <span class="hidden print:inline-block font-bold text-xs">{{ item.os ? '✓' : '' }}</span>
+                </td>
+
+                <!-- SEC Checkbox -->
+                <td class="p-1 text-center border-r border-slate-300 print:border-black">
+                  <input type="checkbox" [(ngModel)]="item.sec" class="w-4 h-4 accent-[#7B1113] rounded cursor-pointer print:hidden" />
+                  <span class="hidden print:inline-block font-bold text-xs">{{ item.sec ? '✓' : '' }}</span>
+                </td>
+
+                <!-- Status -->
+                <td class="p-1 border-r border-slate-300 print:border-black print:text-center">
+                  <select 
+                    [(ngModel)]="item.status" 
+                    [ngClass]="{
+                      'bg-emerald-50 text-emerald-700 border-emerald-200': item.status === 'P',
+                      'bg-amber-50 text-amber-700 border-amber-200': item.status === 'W',
+                      'bg-rose-50 text-rose-700 border-rose-200': item.status === 'J',
+                      'bg-red-100 text-red-800 border-red-300 font-extrabold': item.status === 'U'
+                    }"
+                    class="w-full font-bold px-2 py-1 border rounded-lg outline-none cursor-pointer text-xs transition-colors print:hidden">
+                    <option value="" class="bg-white text-slate-700">-- Select --</option>
+                    <option value="P" class="bg-white text-emerald-700 font-semibold">P (Passed)</option>
+                    <option value="W" class="bg-white text-amber-700 font-semibold">W (Warranty)</option>
+                    <option value="J" class="bg-white text-rose-700 font-semibold">J (Job Order)</option>
+                    <option value="U" class="bg-white text-red-700 font-semibold">U (Unserviceable)</option>
+                  </select>
+                  <span class="hidden print:inline-block font-bold">
+                    <ng-container [ngSwitch]="item.status">
+                      <span *ngSwitchCase="'P'" class="text-emerald-800">P (Passed)</span>
+                      <span *ngSwitchCase="'W'" class="text-amber-800">W (Warranty)</span>
+                      <span *ngSwitchCase="'J'" class="text-rose-800">J (Job Order)</span>
+                      <span *ngSwitchCase="'U'" class="text-red-900">U (Unserv.)</span>
+                    </ng-container>
+                  </span>
+                </td>
+
+                <!-- Remarks -->
+                <td class="p-1 border-r border-slate-300 print:border-none">
+                  <input type="text" [(ngModel)]="item.remarks" placeholder="Enter remarks..." class="w-full bg-transparent px-1.5 py-0.5 focus:bg-white focus:ring-1 focus:ring-[#7B1113] rounded outline-none print:hidden" />
+                  <span class="hidden print:block px-1 break-words">{{ item.remarks }}</span>
+                </td>
+
+                <!-- Row Actions (Hidden on Print) -->
+                <td class="p-1 text-center print:hidden">
+                  <button (click)="removeRow(i)" title="Delete Row" class="w-6 h-6 inline-flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-full transition-all">
+                    &times;
+                  </button>
+                </td>
+                <td class="p-1 text-center print:hidden">
+                  <button (click)="addRow()" title="Add Row" class="w-6 h-6 inline-flex items-center justify-center text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-full transition-all">
+                    &plus;
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+<!-- Summary & Sign-Off -->
+      <section class="space-y-4 print:space-y-2.5 print:break-inside-avoid">
+        <div class="flex items-center gap-2 text-xs font-bold text-[#7B1113] uppercase tracking-wider print:text-[10px]">
+          <span class="w-2 h-2 rounded-full bg-[#7B1113] print:hidden"></span>
+          Batch Summary & Sign-off
+        </div>
+
+        <!-- Unified 5-Column Summary Table-Style Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 print:grid-cols-5 gap-3 print:gap-0 print:border print:border-black">
+          <div class="bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-center print:border-y-0 print:border-l-0 print:border-r print:border-black print:rounded-none print:bg-white print:p-1.5">
+            <span class="block text-[10px] font-semibold uppercase text-slate-500 print:text-[8px] print:text-black">Total Inspected</span>
+            <span class="text-lg font-black text-slate-800 print:text-sm print:text-black">{{ totalInspected }}</span>
+          </div>
+          <div class="bg-emerald-50/60 border border-emerald-300/80 rounded-xl p-2.5 text-center print:border-y-0 print:border-l-0 print:border-r print:border-black print:rounded-none print:bg-white print:p-1.5">
+            <span class="block text-[10px] font-semibold uppercase text-emerald-600 print:text-[8px] print:text-black">Passed [P]</span>
+            <span class="text-lg font-black text-emerald-700 print:text-sm print:text-black">{{ totalPassed }}</span>
+          </div>
+          <div class="bg-amber-50/60 border border-amber-300/80 rounded-xl p-2.5 text-center print:border-y-0 print:border-l-0 print:border-r print:border-black print:rounded-none print:bg-white print:p-1.5">
+            <span class="block text-[10px] font-semibold uppercase text-amber-600 print:text-[8px] print:text-black">Warranty [W]</span>
+            <span class="text-lg font-black text-amber-700 print:text-sm print:text-black">{{ totalWarranty }}</span>
+          </div>
+          <div class="bg-rose-50/60 border border-rose-300/80 rounded-xl p-2.5 text-center print:border-y-0 print:border-l-0 print:border-r print:border-black print:rounded-none print:bg-white print:p-1.5">
+            <span class="block text-[10px] font-semibold uppercase text-rose-600 print:text-[8px] print:text-black">Job Order [J]</span>
+            <span class="text-lg font-black text-rose-700 print:text-sm print:text-black">{{ totalJobOrder }}</span>
+          </div>
+          <div class="bg-red-100/60 border border-red-300 rounded-xl p-2.5 text-center col-span-2 sm:col-span-1 print:col-span-1 print:border-none print:rounded-none print:bg-white print:p-1.5">
+            <span class="block text-[10px] font-semibold uppercase text-red-600 print:text-[8px] print:text-black">Unserviceable [U]</span>
+            <span class="text-lg font-black text-red-700 print:text-sm print:text-black">{{ totalUnserviceable }}</span>
+          </div>
+        </div>
+
+        <!-- Signature Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 print:grid-cols-2 gap-6 print:gap-4">
+          
+          <!-- Technician Signature Box -->
+          <div class="border border-slate-300 rounded-xl p-4 bg-slate-50/30 space-y-2 relative print:border-black print:rounded-none print:bg-white print:p-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700 uppercase tracking-wider print:text-[9px] print:text-black">Serviced By (ITO Technician)</span>
+              <button (click)="clearCanvas('tech')" class="text-[10px] font-medium px-2 py-0.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded transition-colors print:hidden">
+                Clear Canvas
+              </button>
+            </div>
+            
+            <div class="relative bg-white border border-dashed border-slate-300 rounded-lg overflow-hidden print:border-none print:rounded-none">
+              <canvas 
+                #techCanvas 
+                width="320" 
+                height="90" 
+                class="w-full h-[90px] print:h-[55px] block cursor-crosshair"
+                (mousedown)="startDrawing($event, 'tech')"
+                (mousemove)="draw($event, 'tech')"
+                (mouseup)="stopDrawing('tech')"
+                (mouseleave)="stopDrawing('tech')"
+                (touchstart)="startDrawing($event, 'tech')"
+                (touchmove)="draw($event, 'tech')"
+                (touchend)="stopDrawing('tech')">
+              </canvas>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 text-xs pt-1 print:text-[10px]">
+              <div class="col-span-2">
+                <input type="text" [(ngModel)]="signatures.techName" placeholder="Full Name" class="w-full bg-transparent border-b border-slate-300 py-0.5 focus:border-[#7B1113] outline-none font-medium text-slate-800 print:hidden" />
+                <div class="hidden print:block border-b border-black font-bold text-black uppercase min-h-[16px]">{{ signatures.techName }}</div>
+                <label class="block text-[10px] font-semibold text-slate-500 uppercase mt-0.5 print:text-[8px] print:text-black">Signature Over Printed Name</label>
+              </div>
+              <div>
+                <input type="date" [(ngModel)]="signatures.techDate" class="w-full bg-transparent border-b border-slate-300 py-0.5 focus:border-[#7B1113] outline-none font-medium text-slate-800 print:hidden" />
+                <div class="hidden print:block border-b border-black font-bold text-black min-h-[16px]">{{ signatures.techDate | date:'MM/dd/yyyy' }}</div>
+                <label class="block text-[10px] font-semibold text-slate-500 uppercase mt-0.5 print:text-[8px] print:text-black">Date</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Custodian Signature Box -->
+          <div class="border border-slate-300 rounded-xl p-4 bg-slate-50/30 space-y-2 relative print:border-black print:rounded-none print:bg-white print:p-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700 uppercase tracking-wider print:text-[9px] print:text-black">Acknowledged By (End-User / Custodian)</span>
+              <button (click)="clearCanvas('custodian')" class="text-[10px] font-medium px-2 py-0.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded transition-colors print:hidden">
+                Clear Canvas
+              </button>
+            </div>
+            
+            <div class="relative bg-white border border-dashed border-slate-300 rounded-lg overflow-hidden print:border-none print:rounded-none">
+              <canvas 
+                #custodianCanvas 
+                width="320" 
+                height="90" 
+                class="w-full h-[90px] print:h-[55px] block cursor-crosshair"
+                (mousedown)="startDrawing($event, 'custodian')"
+                (mousemove)="draw($event, 'custodian')"
+                (mouseup)="stopDrawing('custodian')"
+                (mouseleave)="stopDrawing('custodian')"
+                (touchstart)="startDrawing($event, 'custodian')"
+                (touchmove)="draw($event, 'custodian')"
+                (touchend)="stopDrawing('custodian')">
+              </canvas>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 text-xs pt-1 print:text-[10px]">
+              <div class="col-span-2">
+                <input type="text" [(ngModel)]="signatures.custodianName" placeholder="Full Name" class="w-full bg-transparent border-b border-slate-300 py-0.5 focus:border-[#7B1113] outline-none font-medium text-slate-800 print:hidden" />
+                <div class="hidden print:block border-b border-black font-bold text-black uppercase min-h-[16px]">{{ signatures.custodianName }}</div>
+                <label class="block text-[10px] font-semibold text-slate-500 uppercase mt-0.5 print:text-[8px] print:text-black">Signature Over Printed Name</label>
+              </div>
+              <div>
+                <input type="date" [(ngModel)]="signatures.custodianDate" class="w-full bg-transparent border-b border-slate-300 py-0.5 focus:border-[#7B1113] outline-none font-medium text-slate-800 print:hidden" />
+                <div class="hidden print:block border-b border-black font-bold text-black min-h-[16px]">{{ signatures.custodianDate | date:'MM/dd/yyyy' }}</div>
+                <label class="block text-[10px] font-semibold text-slate-500 uppercase mt-0.5 print:text-[8px] print:text-black">Date</label>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>

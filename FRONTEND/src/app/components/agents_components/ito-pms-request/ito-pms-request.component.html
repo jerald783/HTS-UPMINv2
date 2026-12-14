@@ -1,0 +1,538 @@
+<app-ito-headers
+  class="fixed top-0 left-0 right-0 z-[1000] bg-white/95 backdrop-blur-xs border-b border-slate-200/90 shadow-2xs block"
+  (filterChanged)="applyFilter($event)"
+></app-ito-headers>
+
+<div class="min-h-screen bg-slate-50/80 pt-20 pb-14">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-slate-800 space-y-5">
+
+    <!-- ========================================================= -->
+    <!-- TOP HEADER BAR                                            -->
+    <!-- ========================================================= -->
+    <header class="bg-white border border-slate-200/90 rounded-2xl px-5 py-4 sm:px-6 sm:py-5 shadow-xs relative overflow-hidden">
+      <!-- Subtle Brand Top Accent -->
+      <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#7B1113] via-[#7B1113] to-[#014421]"></div>
+
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1 min-w-0">
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+            PMS Request Management
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 max-w-2xl leading-relaxed">
+            Review incoming Preventive Maintenance Service schedules, inspect PAR units, and update request statuses.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
+          <!-- Segmented View Switcher -->
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+            <button
+              type="button"
+              (click)="setViewMode('table')"
+              [ngClass]="viewMode === 'table'
+                ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                : 'text-slate-600 hover:text-slate-900'"
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+              <span>List View</span>
+            </button>
+            <button
+              type="button"
+              (click)="setViewMode('calendar')"
+              [ngClass]="viewMode === 'calendar'
+                ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                : 'text-slate-600 hover:text-slate-900'"
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span>Calendar View</span>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            (click)="loadAllRequests()"
+            [disabled]="isLoading"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 active:scale-[0.99] disabled:opacity-50 transition-all shadow-2xs cursor-pointer"
+          >
+            <svg
+              class="w-3.5 h-3.5 text-slate-500 shrink-0"
+              [ngClass]="{ 'animate-spin': isLoading }"
+              fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>{{ isLoading ? 'Refreshing...' : 'Refresh' }}</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: TABLE / LIST VIEW                                 -->
+    <!-- ========================================================= -->
+    <ng-container *ngIf="viewMode === 'table'">
+
+      <!-- Filter Toolbar -->
+      <section class="bg-white border border-slate-200/90 rounded-2xl px-4 py-3.5 sm:px-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider hidden md:inline mr-0.5">
+            Filter By
+          </span>
+
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 w-full sm:w-auto">
+            <select
+              [(ngModel)]="selectedStatusFilter"
+              (ngModelChange)="applyFilters()"
+              class="w-full sm:w-44 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-50/80 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#014421]/15 focus:border-[#014421] transition"
+            >
+              <option value="All">All Statuses</option>
+              <option *ngFor="let st of statusOptions" [value]="st">{{ st }}</option>
+            </select>
+
+            <input
+              type="date"
+              [(ngModel)]="selectedDateFilter"
+              (ngModelChange)="applyFilters()"
+              class="w-full sm:w-auto px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-50/80 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#014421]/15 focus:border-[#014421] transition"
+            />
+          </div>
+
+          <button
+            *ngIf="searchTerm || selectedStatusFilter !== 'All' || selectedDateFilter"
+            type="button"
+            (click)="clearFilters()"
+            class="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-[#7B1113] bg-rose-50/80 hover:bg-rose-100/80 rounded-xl transition cursor-pointer"
+          >
+            <span>✕ Clear Filters</span>
+          </button>
+        </div>
+
+        <div class="text-xs text-slate-500 font-medium sm:text-right shrink-0">
+          Showing <span class="font-bold text-slate-900">{{ filteredRequests.length }}</span> of
+          <span class="font-semibold text-slate-700">{{ allRequests.length }}</span> request(s)
+        </div>
+      </section>
+
+      <!-- Requests Data Table -->
+      <section class="bg-white border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden">
+        <div *ngIf="filteredRequests.length > 0; else emptyTableState" class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50/95 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3.5 px-4 sm:px-5">Req # & Schedule</th>
+                <th class="py-3.5 px-4 sm:px-5">Requestor / Custodian</th>
+                <th class="py-3.5 px-4 sm:px-5">PAR & Equipment Units</th>
+                <th class="py-3.5 px-4 sm:px-5">Status</th>
+                <th class="py-3.5 px-4 sm:px-5 text-right">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody class="divide-y divide-slate-200/75">
+              <tr *ngFor="let req of filteredRequests" class="hover:bg-slate-50/75 transition-colors align-top group">
+
+                <!-- Req ID & Preferred Schedule -->
+                <td class="py-4 px-4 sm:px-5 whitespace-nowrap">
+                  <span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200/70 text-[11px] font-mono font-bold text-slate-600">
+                    #{{ req.Id }}
+                  </span>
+                  <div class="text-xs sm:text-sm font-bold text-[#7B1113] mt-2">
+                    {{ req.PreferredDateTime | date:'MMM d, y' }}
+                  </div>
+                  <div class="text-xs font-semibold text-slate-700 mt-0.5">
+                    {{ req.PreferredDateTime | date:'h:mm a' }}
+                  </div>
+                  <div class="text-[11px] text-slate-400 mt-1.5">
+                    Filed {{ req.DateRequested | date:'shortDate' }}
+                  </div>
+                </td>
+
+                <!-- Custodian, Office & Email -->
+                <td class="py-4 px-4 sm:px-5 max-w-[240px]">
+                  <div class="font-semibold text-slate-900 text-xs sm:text-sm leading-snug">
+                    {{ req.EndUserCustodian }}
+                  </div>
+                  <div class="text-xs font-medium text-slate-600 mt-1 leading-snug">
+                    {{ req.OfficeLocation }}
+                  </div>
+                  <div class="text-[11px] text-slate-400 mt-1 break-all">
+                    {{ req.Email }}
+                  </div>
+                </td>
+
+                <!-- Multiple PAR & Equipment Units -->
+                <td class="py-4 px-4 sm:px-5 min-w-[300px] max-w-md">
+                  <div class="space-y-2">
+                    <div
+                      *ngFor="let unit of req.Items"
+                      class="p-2.5 rounded-xl bg-slate-50/80 border border-slate-200/80 group-hover:bg-white transition-colors text-xs"
+                    >
+                      <div class="flex flex-wrap items-center gap-1.5 font-semibold text-slate-800">
+                        <span class="px-2 py-0.5 rounded-md bg-[#014421] text-white font-mono text-[10px] tracking-tight">
+                          PAR: {{ unit.ParNumber }}
+                        </span>
+                        <span class="px-2 py-0.5 rounded-md bg-slate-200/75 text-slate-700 font-mono text-[10px] tracking-tight">
+                          Tag: {{ unit.PropertyAssetTag }}
+                        </span>
+                        <span class="text-slate-900">{{ unit.EquipmentTypeBrand }}</span>
+                      </div>
+                      <p *ngIf="unit.ReasonRemarks" class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+                        {{ unit.ReasonRemarks }}
+                      </p>
+                    </div>
+                  </div>
+                </td>
+
+                <!-- Current Status Badge -->
+                <td class="py-4 px-4 sm:px-5 whitespace-nowrap">
+                  <span
+                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border shadow-2xs"
+                    [ngClass]="getStatusBadgeClass(req.Status)"
+                  >
+                    {{ req.Status || 'Pending' }}
+                  </span>
+                </td>
+
+                <!-- Status Selector, Save Action & Open PMS Log -->
+                <td class="py-4 px-4 sm:px-5 whitespace-nowrap text-right">
+                  <div *ngIf="req.Id != null" class="inline-flex flex-col xl:flex-row items-stretch xl:items-center justify-end gap-2">
+                    <select
+                      [(ngModel)]="pendingStatusMap[req.Id]"
+                      [disabled]="updatingId === req.Id"
+                      class="px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#014421]/20 focus:border-[#014421] transition"
+                    >
+                      <option *ngFor="let st of statusOptions" [value]="st">{{ st }}</option>
+                    </select>
+
+                    <div class="inline-flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        (click)="saveStatus(req)"
+                        [disabled]="!hasStatusChanged(req) || updatingId === req.Id"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#014421] hover:bg-[#013319] disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition cursor-pointer"
+                      >
+                        {{ updatingId === req.Id ? 'Saving...' : 'Update' }}
+                      </button>
+
+                      <button
+                        type="button"
+                        (click)="openPmsLog(req)"
+                        [disabled]="isPmsLogDisabled(req) || updatingId === req.Id"
+                        title="Open Preventive Maintenance Log pre-filled with this request"
+                        class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#7B1113] hover:bg-[#610d0f] disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition cursor-pointer"
+                      >
+                        <span>PMS Log</span>
+                        <span aria-hidden="true">&rarr;</span>
+                      </button>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <ng-template #emptyTableState>
+          <div class="py-16 px-4 text-center">
+            <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <p class="text-sm font-semibold text-slate-700">
+              No PMS requests match your current filter
+            </p>
+            <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+              Try clearing your active filters or switching the status dropdown back to "All Statuses".
+            </p>
+          </div>
+        </ng-template>
+      </section>
+    </ng-container>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: CALENDAR VIEW (Monthly Grid + Daily Agenda)       -->
+    <!-- ========================================================= -->
+    <div *ngIf="viewMode === 'calendar'" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Monthly Schedule Calendar (7 cols) -->
+      <section class="lg:col-span-7 bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 pb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">PMS Schedule Calendar</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Select any date to inspect scheduled maintenance and update statuses</p>
+          </div>
+          <button
+            type="button"
+            (click)="goToToday()"
+            class="self-start sm:self-auto px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/80 rounded-lg transition cursor-pointer shrink-0"
+          >
+            Today
+          </button>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200/70">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span> Regular Holiday
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200/70">
+            <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span> Public Holiday
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200/70">
+            <span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span> Tentative
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#014421] border border-emerald-200/70">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#014421]"></span> Scheduled PMS
+          </span>
+        </div>
+
+        <!-- Month Navigation -->
+        <div class="flex items-center justify-between bg-slate-50/90 border border-slate-200/70 rounded-xl px-2.5 py-1.5">
+          <button
+            type="button"
+            (click)="changeMonth(-1)"
+            class="px-3 py-1 rounded-lg hover:bg-white hover:shadow-2xs text-slate-600 font-semibold text-xs transition cursor-pointer"
+          >
+            &larr; Prev
+          </button>
+          <span class="text-sm font-bold text-slate-900 tracking-tight">
+            {{ currentMonthDate | date:'MMMM yyyy' }}
+          </span>
+          <button
+            type="button"
+            (click)="changeMonth(1)"
+            class="px-3 py-1 rounded-lg hover:bg-white hover:shadow-2xs text-slate-600 font-semibold text-xs transition cursor-pointer"
+          >
+            Next &rarr;
+          </button>
+        </div>
+
+        <!-- Weekday Headers -->
+        <div class="grid grid-cols-7 text-center text-[11px] font-bold uppercase tracking-wider">
+          <div
+            *ngFor="let day of weekDays; let idx = index"
+            class="py-1"
+            [ngClass]="idx === 0 || idx === 6 ? 'text-rose-400' : 'text-slate-400'"
+          >
+            {{ day }}
+          </div>
+        </div>
+
+        <!-- Days Grid -->
+        <div class="grid grid-cols-7 gap-1.5">
+          <button
+            type="button"
+            *ngFor="let day of calendarDays"
+            (click)="selectCalendarDay(day)"
+            [title]="day.holiday ? day.holiday.name + ' (' + day.holiday.type + ')' : ''"
+            class="min-h-[4.5rem] sm:min-h-[5.25rem] p-1.5 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer overflow-hidden"
+            [ngClass]="{
+              'bg-slate-100/60 border-slate-200/70 text-slate-400': day.isWeekend && !day.holiday && day.dateKey !== selectedDateKey,
+              'bg-rose-50/60 border-rose-200': day.holiday?.type === 'Regular Holiday' && day.dateKey !== selectedDateKey,
+              'bg-orange-50/60 border-orange-200': day.holiday?.type === 'Public Holiday' && day.dateKey !== selectedDateKey,
+              'bg-purple-50/50 border-purple-200': day.holiday?.type === 'Tentative Holiday' && day.dateKey !== selectedDateKey,
+              'bg-white border-slate-200 hover:border-[#014421]/50 hover:shadow-2xs': !day.isWeekend && !day.holiday && day.isCurrentMonth && day.dateKey !== selectedDateKey,
+              'bg-slate-50/40 border-transparent text-slate-400': !day.isWeekend && !day.holiday && !day.isCurrentMonth && day.dateKey !== selectedDateKey,
+              'ring-2 ring-[#014421] border-[#014421] bg-emerald-50/30 shadow-2xs': day.dateKey === selectedDateKey
+            }"
+          >
+            <div class="flex items-center justify-between w-full gap-1">
+              <span
+                class="text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full shrink-0"
+                [ngClass]="{
+                  'bg-[#014421] text-white': day.isToday,
+                  'text-rose-500': !day.isToday && (day.isWeekend || day.holiday?.type === 'Regular Holiday'),
+                  'text-orange-600': !day.isToday && day.holiday?.type === 'Public Holiday',
+                  'text-purple-700': !day.isToday && day.holiday?.type === 'Tentative Holiday',
+                  'text-slate-700': !day.isToday && !day.isWeekend && !day.holiday && day.isCurrentMonth
+                }"
+              >
+                {{ day.dayNumber }}
+              </span>
+
+              <span
+                *ngIf="day.requests.length > 0"
+                class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#7B1113] text-white leading-none shrink-0"
+              >
+                {{ day.requests.length }}
+              </span>
+            </div>
+
+            <div class="w-full space-y-0.5 mt-1">
+              <!-- Holiday Pill -->
+              <span
+                *ngIf="day.holiday"
+                class="block text-[8px] font-bold px-1 py-0.5 rounded truncate w-full text-center leading-tight"
+                [ngClass]="{
+                  'bg-rose-100 text-rose-800': day.holiday.type === 'Regular Holiday',
+                  'bg-orange-100 text-orange-800': day.holiday.type === 'Public Holiday',
+                  'bg-purple-100 text-purple-800': day.holiday.type === 'Tentative Holiday'
+                }"
+              >
+                {{ day.holiday.name }}
+              </span>
+
+              <!-- Preview up to 2 Scheduled Requests -->
+              <ng-container *ngFor="let r of day.requests | slice:0:2">
+                <span
+                  class="block text-[8px] font-semibold px-1 py-0.5 rounded truncate w-full leading-tight"
+                  [ngClass]="getStatusBadgeClass(r.Status)"
+                >
+                  {{ r.PreferredDateTime | date:'h:mm a' }} • {{ r.OfficeLocation }}
+                </span>
+              </ng-container>
+
+              <span
+                *ngIf="day.requests.length > 2"
+                class="block text-[8px] font-bold text-slate-500 text-center leading-tight"
+              >
+                +{{ day.requests.length - 2 }} more
+              </span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Column: Selected Day Requests & Status Controls (5 cols) -->
+      <aside class="lg:col-span-5 bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-6 shadow-xs lg:sticky lg:top-20 space-y-4">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-200/80 pb-4">
+          <div class="min-w-0">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-[#014421]">
+              Daily Agenda
+            </span>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-0.5 leading-snug">
+              {{ selectedDateKey | date:'fullDate' }}
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              {{ selectedDayRequests.length }} scheduled request(s)
+            </p>
+          </div>
+
+          <button
+            *ngIf="selectedDayRequests.length > 0"
+            type="button"
+            (click)="filterTableBySelectedDate()"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#7B1113] hover:bg-[#610d0f] transition cursor-pointer shrink-0 shadow-2xs"
+          >
+            Open in List
+          </button>
+        </div>
+
+        <!-- Holiday Notice if Selected Day is a Holiday -->
+        <div
+          *ngIf="selectedDayHoliday"
+          class="p-3 rounded-xl border text-xs font-medium leading-relaxed"
+          [ngClass]="{
+            'bg-rose-50/80 border-rose-200 text-rose-800': selectedDayHoliday.type === 'Regular Holiday',
+            'bg-orange-50/80 border-orange-200 text-orange-800': selectedDayHoliday.type === 'Public Holiday',
+            'bg-purple-50/80 border-purple-200 text-purple-800': selectedDayHoliday.type === 'Tentative Holiday'
+          }"
+        >
+          <span class="font-bold">{{ selectedDayHoliday.type }}:</span> {{ selectedDayHoliday.name }}
+        </div>
+
+        <!-- Requests List for Selected Day -->
+        <div *ngIf="selectedDayRequests.length > 0; else noDayRequests" class="space-y-3.5 max-h-[600px] overflow-y-auto pr-1">
+          <div
+            *ngFor="let req of selectedDayRequests"
+            class="border border-slate-200/90 rounded-xl p-4 bg-slate-50/60 hover:bg-white transition-colors space-y-3 shadow-2xs"
+          >
+            <!-- Time & Status Badge -->
+            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200/70">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-slate-200/75 text-[11px] font-mono font-bold text-slate-600">
+                  #{{ req.Id }}
+                </span>
+                <span class="text-xs font-bold text-[#7B1113]">
+                  {{ req.PreferredDateTime | date:'h:mm a' }}
+                </span>
+              </div>
+              <span
+                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border shrink-0"
+                [ngClass]="getStatusBadgeClass(req.Status)"
+              >
+                {{ req.Status || 'Pending' }}
+              </span>
+            </div>
+
+            <!-- Custodian & Office -->
+            <div>
+              <div class="text-sm font-semibold text-slate-900 leading-snug">{{ req.EndUserCustodian }}</div>
+              <div class="text-xs font-medium text-slate-600 mt-0.5 leading-snug">{{ req.OfficeLocation }}</div>
+              <div class="text-[11px] text-slate-400 break-all mt-0.5">{{ req.Email }}</div>
+            </div>
+
+            <!-- PAR & Equipment Items -->
+            <div class="space-y-1.5">
+              <div
+                *ngFor="let unit of req.Items"
+                class="p-2.5 rounded-lg bg-white border border-slate-200/90 text-xs"
+              >
+                <div class="flex flex-wrap items-center gap-1.5 font-semibold text-slate-800">
+                  <span class="px-1.5 py-0.5 rounded bg-[#014421] text-white font-mono text-[10px]">
+                    PAR: {{ unit.ParNumber }}
+                  </span>
+                  <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10px]">
+                    Tag: {{ unit.PropertyAssetTag }}
+                  </span>
+                  <span>{{ unit.EquipmentTypeBrand }}</span>
+                </div>
+                <p *ngIf="unit.ReasonRemarks" class="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                  {{ unit.ReasonRemarks }}
+                </p>
+              </div>
+            </div>
+
+            <!-- Inline Status Update Control & Open PMS Log -->
+            <div *ngIf="req.Id != null" class="flex flex-wrap items-center gap-2 pt-2.5 border-t border-slate-200/70">
+              <select
+                [(ngModel)]="pendingStatusMap[req.Id]"
+                [disabled]="updatingId === req.Id"
+                class="px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#014421]/20 focus:border-[#014421] transition"
+              >
+                <option *ngFor="let st of statusOptions" [value]="st">{{ st }}</option>
+              </select>
+
+              <button
+                type="button"
+                (click)="saveStatus(req)"
+                [disabled]="!hasStatusChanged(req) || updatingId === req.Id"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#014421] hover:bg-[#013319] disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition cursor-pointer"
+              >
+                {{ updatingId === req.Id ? 'Saving...' : 'Update' }}
+              </button>
+
+              <button
+                type="button"
+                (click)="openPmsLog(req)"
+                [disabled]="isPmsLogDisabled(req) || updatingId === req.Id"
+                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#7B1113] hover:bg-[#610d0f] disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition cursor-pointer sm:ml-auto"
+              >
+                <span>PMS Log</span>
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <ng-template #noDayRequests>
+          <div class="py-12 px-4 text-center bg-slate-50/80 rounded-xl border border-dashed border-slate-200">
+            <p class="text-sm font-semibold text-slate-600">
+              No PMS requests scheduled
+            </p>
+            <p class="text-xs text-slate-400 mt-1">
+              Select another date on the calendar to inspect its appointments.
+            </p>
+          </div>
+        </ng-template>
+      </aside>
+    </div>
+
+  </div>
+</div>

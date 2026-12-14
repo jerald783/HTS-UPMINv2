@@ -1,0 +1,82 @@
+
+podman-compose up -d --build
+
+podman exec -it mysql-db-2 mysql -h 127.0.0.1 -u root -pHello_World123 hts_db
+
+podman kill mysql-db-2 2>/dev/null || true
+podman-compose down
+
+grep -E '^[[:space:]]{2}[a-zA-Z0-9_-]+:' docker-compose.yml compose.yaml 2>/dev/null
+
+podman-compose up -d --build --force-recreate api
+
+ podman exec mysql-db mysql -uroot -pD@rlJe_0514_2019 -e "USE hts_db; SHOW TABLES;"
+
+ podman exec -i mysql-db mysql -u root -p'D@rlJe_0514_2019' hts_db < init.sql
+
+
+
+Check the mysqld process state and UID:
+
+Bash
+ps -eo pid,user,stat,comm | grep mysqld
+Verification: Look at the STAT column.
+
+If STAT is S or R (normal sleeping/running), proceed to Step 2.
+
+If STAT contains D (uninterruptible disk sleep), kill -9 cannot terminate a D-state kernel thread—you must reboot the host (sudo reboot) to release the kernel lock before running podman rm -f mysql-db-2.
+
+Kill the mysqld process using sudo (needed because rootless Podman maps container UIDs to subordinate UIDs like 100998):
+
+Bash
+sudo kill -9 $(pgrep -x mysqld)
+podman rm -f mysql-db-2
+Verification: podman ps -a returns completely empty with no mysql-db-2 entry.
+
+If podman rm -f still complains about a stale PID file after mysqld is gone, clear the runtime PID and force-remove:
+
+Bash
+rm -f /run/user/$(id -u)/containers/overlay-containers/b350d9c21e6f9a6ee6ce3743fe80abcfdaa234985ca4adab401ece1856793a8c/userdata/pidfile
+podman rm -f mysql-db-2
+Verification: podman ps -a shows zero containers.
+
+Rebuild the api image fresh and bring your stack back up:
+
+Bash
+podman-compose build --no-cache api
+podman-compose up -d
+Verification: podman ps lists mysql-db-2, dotnet-api, and angular-frontend all in Up status.
+
+
+
+
+
+
+
+
+Quick Verification Steps
+Run these checks to confirm the new backend is serving requests and connected to MySQL:
+
+Check running container statuses and ports:
+
+Bash
+podman ps
+Verification: All three containers show Up status without restarting.
+
+Check the .NET API startup logs:
+
+Bash
+podman logs --tail 30 dotnet-api
+Verification: Confirm Now listening on: [http://[::]:8080](http://[::]:8080) appears with no database connection or startup exceptions.
+
+Clean up the old untagged hts-upmin_api image layer (optional):
+
+Bash
+podman image prune -f
+Shortcut for Future .NET Code Updates
+Because angular-frontend has --requires=dotnet-api,mysql-db-2, avoid running podman-compose up --force-recreate api alone. Instead, use these three commands whenever you edit ./BACKEND:
+
+Bash
+podman-compose build api
+podman rm -f angular-frontend dotnet-api
+podman-compose up -d --no-deps api frontend

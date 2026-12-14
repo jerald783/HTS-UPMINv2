@@ -1,0 +1,327 @@
+<app-ito-headers
+  class="fixed top-0 left-0 right-0 z-[1000] bg-white border-b border-slate-200 block"
+  (filterChanged)="applyFilter($event)"
+></app-ito-headers>
+
+<div class="min-h-screen bg-slate-100 py-8 pt-20 px-4 sm:px-6 font-sans text-slate-800">
+  <div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- Header & Action Bar (removed overflow-hidden so dropdown panels aren't clipped) -->
+    <div class="bg-white relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border border-slate-300 px-4 sm:px-5 pt-5 pb-4 shrink-0 rounded-xl">
+      <div class="absolute top-0 left-0 right-0 h-1 rounded-t-xl bg-gradient-to-r from-[#7B1113] via-[#7B1113] to-[#014421]"></div>
+
+      <!-- Title Section -->
+      <div class="flex items-center gap-3 w-full lg:w-auto">
+        <div class="p-2.5 rounded-xl bg-[#7B1113]/10 text-[#7B1113] border border-[#7B1113]/15 flex items-center justify-center shrink-0 font-black text-sm leading-5">
+          IT
+        </div>
+        <div>
+          <h2 class="text-base sm:text-xl text-[#7B1113] font-bold tracking-tight truncate m-0">
+            Saved Preventive Maintenance Logs
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 m-0 mt-0.5">
+            Showing <span class="font-semibold text-slate-700">{{ filteredLogs.length }}</span> of {{ savedLogs.length }} Saved Records
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Side Wrapper: Searchable Filters + Create Action -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full lg:w-auto lg:justify-end">
+
+        <!-- Searchable Year Dropdown -->
+        <div class="relative" data-searchable-dropdown>
+          <button
+            type="button"
+            (click)="toggleDropdown('year', $event)"
+            [ngClass]="selectedYear ? 'border-[#7B1113] bg-[#7B1113]/5 text-[#7B1113]' : 'border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700'"
+            class="h-10 min-w-[120px] inline-flex items-center justify-between gap-2 px-3 text-xs sm:text-sm font-medium border rounded-xl transition-colors cursor-pointer"
+          >
+            <span class="truncate">{{ selectedYear || 'All Years' }}</span>
+            <svg class="w-4 h-4 shrink-0 opacity-60 transition-transform" [class.rotate-180]="openDropdown === 'year'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <!-- Year Dropdown Panel -->
+          <div
+            *ngIf="openDropdown === 'year'"
+            (click)="$event.stopPropagation()"
+            class="absolute right-0 sm:left-0 mt-1.5 w-48 bg-white border border-slate-300 rounded-xl shadow-xl z-50 overflow-hidden"
+          >
+            <div class="p-2 border-b border-slate-200 bg-slate-50">
+              <input
+                type="text"
+                [(ngModel)]="yearSearch"
+                placeholder="Search year..."
+                autofocus
+                class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#7B1113]"
+              />
+            </div>
+            <ul class="max-h-48 overflow-y-auto py-1 text-xs">
+              <li
+                (click)="selectYear('')"
+                [class.bg-slate-100]="selectedYear === ''"
+                [class.font-bold]="selectedYear === ''"
+                class="px-3 py-2 hover:bg-slate-100 cursor-pointer text-slate-700"
+              >
+                All Years
+              </li>
+              <li
+                *ngFor="let year of filteredYearOptions"
+                (click)="selectYear(year.toString())"
+                [ngClass]="selectedYear === year.toString() ? 'bg-[#7B1113]/10 text-[#7B1113] font-bold' : 'text-slate-700 hover:bg-slate-100'"
+                class="px-3 py-2 cursor-pointer transition-colors"
+              >
+                {{ year }}
+              </li>
+              <li *ngIf="filteredYearOptions.length === 0" class="px-3 py-2 text-slate-400 italic text-center">
+                No matching year
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Searchable Month Dropdown -->
+        <div class="relative" data-searchable-dropdown>
+          <button
+            type="button"
+            (click)="toggleDropdown('month', $event)"
+            [ngClass]="selectedMonth ? 'border-[#7B1113] bg-[#7B1113]/5 text-[#7B1113]' : 'border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700'"
+            class="h-10 min-w-[135px] inline-flex items-center justify-between gap-2 px-3 text-xs sm:text-sm font-medium border rounded-xl transition-colors cursor-pointer"
+          >
+            <span class="truncate">{{ selectedMonthLabel }}</span>
+            <svg class="w-4 h-4 shrink-0 opacity-60 transition-transform" [class.rotate-180]="openDropdown === 'month'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <!-- Month Dropdown Panel -->
+          <div
+            *ngIf="openDropdown === 'month'"
+            (click)="$event.stopPropagation()"
+            class="absolute right-0 sm:left-0 mt-1.5 w-52 bg-white border border-slate-300 rounded-xl shadow-xl z-50 overflow-hidden"
+          >
+            <div class="p-2 border-b border-slate-200 bg-slate-50">
+              <input
+                type="text"
+                [(ngModel)]="monthSearch"
+                placeholder="Search month..."
+                autofocus
+                class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#7B1113]"
+              />
+            </div>
+            <ul class="max-h-52 overflow-y-auto py-1 text-xs">
+              <li
+                (click)="selectMonth('')"
+                [class.bg-slate-100]="selectedMonth === ''"
+                [class.font-bold]="selectedMonth === ''"
+                class="px-3 py-2 hover:bg-slate-100 cursor-pointer text-slate-700"
+              >
+                All Months
+              </li>
+              <li
+                *ngFor="let m of filteredMonthOptions"
+                (click)="selectMonth(m.value)"
+                [ngClass]="selectedMonth === m.value ? 'bg-[#7B1113]/10 text-[#7B1113] font-bold' : 'text-slate-700 hover:bg-slate-100'"
+                class="px-3 py-2 cursor-pointer transition-colors"
+              >
+                {{ m.label }}
+              </li>
+              <li *ngIf="filteredMonthOptions.length === 0" class="px-3 py-2 text-slate-400 italic text-center">
+                No matching month
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Searchable Maintenance Class Dropdown -->
+        <div *ngIf="availableClasses.length > 0" class="relative" data-searchable-dropdown>
+          <button
+            type="button"
+            (click)="toggleDropdown('class', $event)"
+            [ngClass]="selectedClass ? 'border-[#7B1113] bg-[#7B1113]/5 text-[#7B1113]' : 'border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700'"
+            class="h-10 min-w-[130px] inline-flex items-center justify-between gap-2 px-3 text-xs sm:text-sm font-medium border rounded-xl transition-colors cursor-pointer"
+          >
+            <span class="truncate">{{ selectedClass || 'All Classes' }}</span>
+            <svg class="w-4 h-4 shrink-0 opacity-60 transition-transform" [class.rotate-180]="openDropdown === 'class'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <!-- Class Dropdown Panel -->
+          <div
+            *ngIf="openDropdown === 'class'"
+            (click)="$event.stopPropagation()"
+            class="absolute right-0 mt-1.5 w-52 bg-white border border-slate-300 rounded-xl shadow-xl z-50 overflow-hidden"
+          >
+            <div class="p-2 border-b border-slate-200 bg-slate-50">
+              <input
+                type="text"
+                [(ngModel)]="classSearch"
+                placeholder="Search class..."
+                autofocus
+                class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#7B1113]"
+              />
+            </div>
+            <ul class="max-h-52 overflow-y-auto py-1 text-xs">
+              <li
+                (click)="selectClass('')"
+                [class.bg-slate-100]="selectedClass === ''"
+                [class.font-bold]="selectedClass === ''"
+                class="px-3 py-2 hover:bg-slate-100 cursor-pointer text-slate-700"
+              >
+                All Classes
+              </li>
+              <li
+                *ngFor="let cls of filteredClassOptions"
+                (click)="selectClass(cls)"
+                [ngClass]="selectedClass === cls ? 'bg-[#7B1113]/10 text-[#7B1113] font-bold' : 'text-slate-700 hover:bg-slate-100'"
+                class="px-3 py-2 cursor-pointer transition-colors"
+              >
+                {{ cls }}
+              </li>
+              <li *ngIf="filteredClassOptions.length === 0" class="px-3 py-2 text-slate-400 italic text-center">
+                No matching class
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Clear Filters Button -->
+        <button
+          *ngIf="hasActiveFilters"
+          type="button"
+          (click)="resetFilters()"
+          title="Clear all filters"
+          class="h-10 inline-flex items-center justify-center gap-1 px-3 text-xs font-semibold text-slate-600 hover:text-[#7B1113] bg-slate-100 hover:bg-rose-50 border border-slate-300 hover:border-rose-200 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+          <span>Reset</span>
+        </button>
+
+        <!-- Create Button -->
+        <button
+          type="button"
+          (click)="createNewForm()"
+          class="h-10 inline-flex items-center justify-center gap-1.5 px-4 text-xs sm:text-sm font-medium text-white bg-[#014421] hover:bg-[#013318] active:scale-[0.98] rounded-xl shadow-sm transition-all cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus:ring-2 focus:ring-[#014421]/25"
+        >
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>New PM Form</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Table Container -->
+    <div class="relative bg-white rounded-2xl border border-slate-300/90 shadow-xl overflow-hidden">
+
+      <div class="p-6">
+        <!-- Loading State -->
+        <div
+          *ngIf="isLoading"
+          class="absolute inset-0 z-[60] bg-white/70 backdrop-blur-sm flex flex-col items-center justify-center gap-3"
+        >
+          <mat-spinner diameter="50" class="[&_circle]:!stroke-green-600"></mat-spinner>
+          <span class="text-sm font-medium text-slate-600">Loading PMS Lists...</span>
+        </div>
+
+        <!-- Error State -->
+        <div *ngIf="errorMessage" class="bg-rose-50 border border-rose-200 rounded-xl p-4 text-center text-rose-700 text-xs font-semibold">
+          {{ errorMessage }}
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="!isLoading && !errorMessage && filteredLogs.length === 0" class="text-center py-12 space-y-3">
+          <div class="w-12 h-12 bg-slate-100 text-slate-400 rounded-full inline-flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+          </div>
+          <p class="text-sm font-semibold text-slate-600">
+            {{ hasActiveFilters ? 'No saved forms match the selected filters' : 'No saved forms found' }}
+          </p>
+          <button
+            *ngIf="hasActiveFilters"
+            type="button"
+            (click)="resetFilters()"
+            class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+          >
+            Clear Filters
+          </button>
+        </div>
+
+        <!-- Table View -->
+        <div *ngIf="!isLoading && filteredLogs.length > 0" class="overflow-x-auto rounded-xl border border-slate-300">
+          <table class="w-full border-collapse text-xs text-left">
+            <thead>
+              <tr class="bg-slate-100/90 text-slate-700 font-bold border-b border-slate-300 uppercase tracking-wider text-[11px]">
+                <th class="p-3 w-12 text-center">ID</th>
+                <th class="p-3">Doc Code</th>
+                <th class="p-3">Department / Unit</th>
+                <th class="p-3">Building / Room</th>
+                <th class="p-3">Servicing Date</th>
+                <th class="p-3">Class</th>
+                <th class="p-3">Custodian</th>
+                <th class="p-3">Technician</th>
+                <th class="p-3 text-center w-28">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr *ngFor="let log of filteredLogs" class="hover:bg-slate-50/80 transition-colors cursor-pointer" (click)="viewForm(log.Id)">
+                <td class="p-3 text-center font-mono text-slate-400 font-bold">
+                  #{{ log.Id }}
+                </td>
+                <td class="p-3 font-mono font-bold text-[#7B1113]">
+                  {{ log.DocumentCode }}
+                </td>
+                <td class="p-3 font-semibold text-slate-800">
+                  {{ log.Department }}
+                </td>
+                <td class="p-3 text-slate-600">
+                  {{ log.BuildingRoom }}
+                </td>
+                <td class="p-3 font-mono text-slate-600">
+                  {{ log.ServicingDate }}
+                </td>
+                <td class="p-3">
+                  <span class="inline-block px-2 py-0.5 bg-slate-100 text-slate-700 rounded text-[10px] font-semibold border border-slate-300">
+                    {{ log.MaintenanceClass }}
+                  </span>
+                </td>
+                <td class="p-3 text-slate-700">
+                  {{ log.Custodian }}
+                </td>
+                <td class="p-3 text-slate-700">
+                  {{ log.TechName }}
+                </td>
+                <td class="p-3 text-center">
+                  <div class="flex items-center justify-center gap-1.5">
+                    <button
+                      type="button"
+                      (click)="viewForm(log.Id)"
+                      title="Open Form"
+                      class="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-md font-semibold text-[11px] transition-colors">
+                      View
+                    </button>
+                    <button
+                      type="button"
+                      (click)="deleteForm(log.Id, $event)"
+                      title="Delete Form"
+                      class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-md font-semibold text-[11px] transition-colors">
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>

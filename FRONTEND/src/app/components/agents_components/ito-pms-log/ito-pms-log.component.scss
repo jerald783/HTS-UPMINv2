@@ -1,0 +1,16 @@
+::ng-deep {
+  @media print {
+    @page {
+      size: A4 landscape; /* Or 'A4 portrait' — landscape gives remarks & serial numbers plenty of room */
+      margin: 0;
+    }
+
+    html, body {
+      background: #ffffff !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      margin: 0 !important;
+      padding: 10mm 12mm !important;
+    }
+  }
+}

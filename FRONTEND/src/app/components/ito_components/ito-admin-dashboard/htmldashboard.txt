@@ -1,0 +1,1912 @@
+<div class="dashboard-wrapper min-h-screen bg-[#f8fafc] px-3 py-4 sm:px-6 sm:py-6 lg:px-10 w-full space-y-5 sm:space-y-6 antialiased">
+  <!-- Header & Nav Controls -->
+<header class="bg-white/90 backdrop-blur-md rounded-2xl p-3.5 sm:px-6 sm:py-4 border-1 border-slate-300 shadow-xs flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3.5 shrink-0 max-w-full overflow-hidden">
+  <!-- Title Section -->
+  <div class="shrink-0 min-w-0">
+    <h1 class="text-base sm:text-xl text-[#7b1113] font-bold tracking-tight truncate">
+      Admin Dashboard
+    </h1>
+    <p class="text-[11px] sm:text-xs text-gray-500 mt-0.5 truncate">
+      Global configuration, operations tracker, and metric splits
+    </p>
+  </div>
+
+  <!-- Mobile View: Custom Styled Select Dropdown (< 768px) -->
+  <div class="relative md:hidden w-full min-w-0">
+    <select
+      [(ngModel)]="selectedStatType"
+      (change)="loadData()"
+      class="w-full h-10 py-2 pl-3.5 pr-9 bg-slate-300/90 rounded-xl border-1 border-slate-400 text-xs font-semibold text-slate-800 appearance-none focus:outline-none focus:ring-2 focus:ring-[#7b1113]/20 focus:border-[#7b1113] transition-all cursor-pointer truncate"
+    >
+      <option value="ticket">Ticket Stats</option>
+      <option value="zoom">Zoom Stats</option>
+      <option value="agent">Agent Dist.</option>
+      <option value="feedback">Feedback Stats</option>
+      <option value="sla">SLA Stats</option>
+      <option value="pms">PMS</option>
+    </select>
+    <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500 flex items-center justify-center">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Tablet & Desktop View: Segmented Pills (≥ 768px) -->
+  <div class="hidden md:flex w-full xl:w-auto overflow-x-auto bg-gray-300 p-1 rounded-xl border-1 border-gray-300 gap-0.5 shrink-0 scrollbar-none touch-pan-x min-w-0">
+    <label
+      [class.bg-white]="selectedStatType === 'ticket'"
+      [class.text-gray-900]="selectedStatType === 'ticket'"
+      [class.shadow-xs]="selectedStatType === 'ticket'"
+      class="flex-1 xl:flex-initial text-center px-3 xl:px-4 py-1.5 xl:py-2 rounded-lg text-xs font-semibold text-gray-500 transition-all duration-200 cursor-pointer select-none whitespace-nowrap shrink-0"
+    >
+      <input type="radio" [(ngModel)]="selectedStatType" value="ticket" (change)="loadData()" class="sr-only" />
+      Ticket Stats
+    </label>
+
+    <label
+      [class.bg-white]="selectedStatType === 'zoom'"
+      [class.text-gray-900]="selectedStatType === 'zoom'"
+      [class.shadow-xs]="selectedStatType === 'zoom'"
+      class="flex-1 xl:flex-initial text-center px-3 xl:px-4 py-1.5 xl:py-2 rounded-lg text-xs font-semibold text-gray-500 transition-all duration-200 cursor-pointer select-none whitespace-nowrap shrink-0"
+    >
+      <input type="radio" [(ngModel)]="selectedStatType" value="zoom" (change)="loadData()" class="sr-only" />
+      Zoom Stats
+    </label>
+
+    <label
+      [class.bg-white]="selectedStatType === 'agent'"
+      [class.text-gray-900]="selectedStatType === 'agent'"
+      [class.shadow-xs]="selectedStatType === 'agent'"
+      class="flex-1 xl:flex-initial text-center px-3 xl:px-4 py-1.5 xl:py-2 rounded-lg text-xs font-semibold text-gray-500 transition-all duration-200 cursor-pointer select-none whitespace-nowrap shrink-0"
+    >
+      <input type="radio" [(ngModel)]="selectedStatType" value="agent" (change)="loadData()" class="sr-only" />
+      Agent Dist.
+    </label>
+
+    <label
+      [class.bg-white]="selectedStatType === 'feedback'"
+      [class.text-gray-900]="selectedStatType === 'feedback'"
+      [class.shadow-xs]="selectedStatType === 'feedback'"
+      class="flex-1 xl:flex-initial text-center px-3 xl:px-4 py-1.5 xl:py-2 rounded-lg text-xs font-semibold text-gray-500 transition-all duration-200 cursor-pointer select-none whitespace-nowrap shrink-0"
+    >
+      <input type="radio" [(ngModel)]="selectedStatType" value="feedback" (change)="loadData()" class="sr-only" />
+      Feedback Stats
+    </label>
+
+    <label
+      [class.bg-white]="selectedStatType === 'sla'"
+      [class.text-gray-900]="selectedStatType === 'sla'"
+      [class.shadow-xs]="selectedStatType === 'sla'"
+      class="flex-1 xl:flex-initial text-center px-3 xl:px-4 py-1.5 xl:py-2 rounded-lg text-xs font-semibold text-gray-500 transition-all duration-200 cursor-pointer select-none whitespace-nowrap shrink-0"
+    >
+      <input type="radio" [(ngModel)]="selectedStatType" value="sla" (change)="loadData()" class="sr-only" />
+      SLA Stats
+    </label>
+        <label
+      [class.bg-white]="selectedStatType === 'pms'"
+      [class.text-gray-900]="selectedStatType === 'pms'"
+      [class.shadow-xs]="selectedStatType === 'pms'"
+      class="flex-1 xl:flex-initial text-center px-3 xl:px-4 py-1.5 xl:py-2 rounded-lg text-xs font-semibold text-gray-500 transition-all duration-200 cursor-pointer select-none whitespace-nowrap shrink-0"
+    >
+      <input type="radio" [(ngModel)]="selectedStatType" value="pms" (change)="loadData()" class="sr-only" />
+      PMS Stats
+    </label>
+  </div>
+</header>
+
+  <!-- Ticket KPIs -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5" *ngIf="selectedStatType === 'ticket'">
+    <div class="relative bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300 overflow-hidden transition-all duration-200">
+      <div class="absolute left-0 top-0 bottom-0 w-[4px] bg-[#2563eb] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium uppercase tracking-wider mb-1">Total Tickets</div>
+      <div class="text-xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ totalTickets }}</div>
+    </div>
+
+    <div class="relative bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300 overflow-hidden transition-all duration-200">
+      <div class="absolute left-0 top-0 bottom-0 w-[4px] bg-[#10b981] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium uppercase tracking-wider mb-1">Resolved</div>
+      <div class="text-xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ resolvedTickets }}</div>
+    </div>
+
+    <div class="relative bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300 overflow-hidden transition-all duration-200">
+      <div class="absolute left-0 top-0 bottom-0 w-[4px] bg-[#f59e0b] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium uppercase tracking-wider mb-1">Pending</div>
+      <div class="text-xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ pendingTickets }}</div>
+    </div>
+
+    <div class="relative bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300 overflow-hidden transition-all duration-200">
+      <div class="absolute left-0 top-0 bottom-0 w-[4px] bg-[#ef4444] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium uppercase tracking-wider mb-1">Overdue</div>
+      <div class="text-xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ overdueTickets }}</div>
+    </div>
+  </div>
+
+  <!-- Zoom KPIs -->
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4" *ngIf="selectedStatType === 'zoom'">
+    <div class="relative bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300 overflow-hidden transition-all duration-200">
+      <div class="absolute left-0 top-0 bottom-0 w-[4px] bg-[#2563eb] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium uppercase tracking-wider mb-1">Created</div>
+      <div class="text-xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ totalZoomCreated }}</div>
+    </div>
+
+    <div class="relative bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300 overflow-hidden transition-all duration-200">
+      <div class="absolute left-0 top-0 bottom-0 w-[4px] bg-[#f59e0b] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium uppercase tracking-wider mb-1">Pending</div>
+      <div class="text-xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ zoomPending }}</div>
+    </div>
+
+    <div class="relative bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300 overflow-hidden transition-all duration-200">
+      <div class="absolute left-0 top-0 bottom-0 w-[4px] bg-[#10b981] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium uppercase tracking-wider mb-1">Approved</div>
+      <div class="text-xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ zoomApproved }}</div>
+    </div>
+   <div class="relative bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300 overflow-hidden transition-all duration-200">
+      <div class="absolute left-0 top-0 bottom-0 w-[4px] bg-[#f59e0b] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium uppercase tracking-wider mb-1">Completed</div>
+      <div class="text-xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ zoomCompleted }}</div>
+    </div>
+    <div class="relative bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300 overflow-hidden transition-all duration-200">
+      <div class="absolute left-0 top-0 bottom-0 w-[4px] bg-[#ef4444] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium uppercase tracking-wider mb-1">Rejected</div>
+      <div class="text-xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ zoomRejected }}</div>
+    </div>
+  </div>
+
+  <!-- SLA KPIs -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5" *ngIf="selectedStatType === 'sla'">
+    <div class="relative bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300 overflow-hidden transition-all duration-200">
+      <div class="absolute left-0 top-0 bottom-0 w-[4px] bg-[#2563eb] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium uppercase tracking-wider mb-1">Total Resolved</div>
+      <div class="text-xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ totalSlaResolved }}</div>
+    </div>
+
+    <div class="relative bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300 overflow-hidden transition-all duration-200">
+      <div class="absolute left-0 top-0 bottom-0 w-[4px] bg-[#8b5cf6] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium uppercase tracking-wider mb-1">Overall SLA</div>
+      <div class="text-xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ overallSlaPercentage }}%</div>
+    </div>
+
+    <div class="relative bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300 overflow-hidden transition-all duration-200">
+      <div class="absolute left-0 top-0 bottom-0 w-[4px] bg-[#10b981] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium uppercase tracking-wider mb-1">Within SLA</div>
+      <div class="text-xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ totalWithinSla }}</div>
+    </div>
+
+    <div class="relative bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300 overflow-hidden transition-all duration-200">
+      <div class="absolute left-0 top-0 bottom-0 w-[4px] bg-[#ef4444] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium uppercase tracking-wider mb-1">Beyond SLA</div>
+      <div class="text-xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ totalBeyondSla }}</div>
+    </div>
+  </div>
+  <!-- PMS Request KPI Cards -->
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4" *ngIf="selectedStatType === 'pms'">
+    <div class="relative bg-white rounded-2xl p-4 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300/80 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <div class="absolute left-0 top-0 bottom-0 w-[5px] bg-[#2563eb] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium tracking-wide mb-1 truncate">Total Requests</div>
+      <div class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ totalPmsRequests }}</div>
+    </div>
+
+    <div class="relative bg-white rounded-2xl p-4 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300/80 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <div class="absolute left-0 top-0 bottom-0 w-[5px] bg-[#f59e0b] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium tracking-wide mb-1 truncate">Pending</div>
+      <div class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ pmsPending }}</div>
+    </div>
+
+    <div class="relative bg-white rounded-2xl p-4 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300/80 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <div class="absolute left-0 top-0 bottom-0 w-[5px] bg-[#0ea5e9] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium tracking-wide mb-1 truncate">Approved</div>
+      <div class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ pmsApproved }}</div>
+    </div>
+
+    <div class="relative bg-white rounded-2xl p-4 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300/80 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <div class="absolute left-0 top-0 bottom-0 w-[5px] bg-[#6366f1] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium tracking-wide mb-1 truncate">In Progress</div>
+      <div class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ pmsInProgress }}</div>
+    </div>
+
+    <div class="relative bg-white rounded-2xl p-4 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300/80 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <div class="absolute left-0 top-0 bottom-0 w-[5px] bg-[#10b981] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium tracking-wide mb-1 truncate">Completed</div>
+      <div class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ pmsCompleted }}</div>
+    </div>
+
+    <div class="relative bg-white rounded-2xl p-4 sm:p-5 pl-5 sm:pl-7 shadow-xs border-1 border-gray-300/80 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <div class="absolute left-0 top-0 bottom-0 w-[5px] bg-[#ef4444] rounded-l-2xl"></div>
+      <div class="text-[11px] sm:text-xs text-gray-400 font-medium tracking-wide mb-1 truncate">Rejected / Cancelled</div>
+      <div class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ pmsRejectedCancelled }}</div>
+    </div>
+  </div>
+  <!-- UPGRADED FILTER SECTION START -->
+  <div class="md:hidden flex items-center justify-between bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs">
+    <div class="flex items-center gap-2">
+      <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+      </svg>
+      <span class="text-xs font-bold text-slate-800">Search & Filters</span>
+      <span *ngIf="fromDate || toDate" class="w-2 h-2 rounded-full bg-blue-600"></span>
+    </div>
+    <button
+      (click)="showFilters = !showFilters"
+      class="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 focus:outline-none"
+    >
+      <span>{{ showFilters ? 'Hide' : 'Show' }}</span>
+      <svg class="w-4 h-4 transition-transform duration-200" [class.rotate-180]="showFilters" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+      </svg>
+    </button>
+  </div>
+
+<!-- Main Filter Container -->
+<div
+  class="bg-white rounded-2xl border border-slate-200/80 shadow-xs transition-all duration-300 md:p-5 overflow-hidden"
+  [ngClass]="showFilters ? 'max-md:block max-md:p-4 max-md:mt-2' : 'max-md:hidden'"
+>
+  <!-- Top Bar: Filter Header & Quick Range Presets -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-300">
+    <div class="flex items-center gap-2">
+      <svg class="w-4 h-4 text-slate-400 hidden md:inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+      </svg>
+      <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">
+        Filter Parameters
+      </h3>
+    </div>
+
+    <!-- Quick Date Presets -->
+    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none touch-pan-x">
+      <span class="text-[11px] font-semibold text-slate-400 mr-1 hidden lg:inline">Presets:</span>
+      <button (click)="setPreset('7d')" type="button" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors whitespace-nowrap shrink-0 border-1 border-slate-300">Last 7D</button>
+      <button (click)="setPreset('30d')" type="button" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors whitespace-nowrap shrink-0 border-1 border-slate-300">Last 30D</button>
+      <button (click)="setPreset('thisMonth')" type="button" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors whitespace-nowrap shrink-0 border-1 border-slate-300">This Month</button>
+      <button (click)="setPreset('ytd')" type="button" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors whitespace-nowrap shrink-0 border-1 border-slate-300">YTD</button>
+    </div>
+  </div>
+
+  <!-- Inputs Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-12 gap-3.5 items-end">
+    <div class="xl:col-span-3 flex flex-col space-y-1">
+      <label class="text-[11px] font-semibold text-slate-500">From Date</label>
+      <input
+        type="date"
+        [(ngModel)]="fromDate"
+        class="w-full py-2 px-3 rounded-xl border-1 border-slate-300 text-xs bg-slate-50 font-medium text-slate-700 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100 focus:outline-none transition-all"
+      />
+    </div>
+
+    <div class="xl:col-span-3 flex flex-col space-y-1">
+      <label class="text-[11px] font-semibold text-slate-500">To Date</label>
+      <input
+        type="date"
+        [(ngModel)]="toDate"
+        class="w-full py-2 px-3 rounded-xl border-1 border-slate-300 text-xs bg-slate-50 font-medium text-slate-700 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100 focus:outline-none transition-all"
+      />
+    </div>
+
+    <div class="sm:col-span-2 lg:col-span-1 xl:col-span-2 flex flex-col space-y-1">
+      <label class="text-[11px] font-semibold text-slate-500">Year</label>
+      <select
+        [(ngModel)]="selectedYear"
+        (change)="onYearChange()"
+        class="w-full py-2 px-3 rounded-xl border-1 border-slate-300 text-xs bg-slate-50 font-medium text-slate-700 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100 focus:outline-none transition-all cursor-pointer"
+      >
+        <option *ngFor="let y of availableYears" [value]="y">{{ y }}</option>
+      </select>
+    </div>
+
+    <div class="sm:col-span-2 lg:col-span-2 xl:col-span-4 flex items-center gap-1.5 sm:gap-2 pt-2 xl:pt-0">
+      <button
+        class="flex-1 min-w-0 py-2 px-2.5 sm:px-3 rounded-xl font-semibold text-[11px] sm:text-xs transition-all bg-[#1E4D2B] hover:bg-[#1E4D2B] text-white shadow-xs active:scale-95 flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0"
+        (click)="applyFilters()"
+      >
+        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <span class="truncate">Apply</span>
+      </button>
+
+      <button
+        class="border-1 border-gray-400 py-2 px-2.5 sm:px-3 rounded-xl font-semibold text-[11px] sm:text-xs text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all active:scale-95 flex items-center justify-center gap-1 whitespace-nowrap shrink-0"
+        (click)="resetFilters()"
+        title="Reset Filters"
+      >
+        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+        <span>Reset</span>
+      </button>
+
+      <button
+        class="py-2 px-2.5 sm:px-3 rounded-xl font-semibold text-[11px] sm:text-xs transition-all bg-[#1E4D2B] hover:bg-[#1E4D2B] text-white shadow-xs active:scale-95 flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0"
+        (click)="exportToExcel()"
+      >
+        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        <span>Export</span>
+      </button>
+    </div>
+  </div>
+</div>
+  <!-- UPGRADED FILTER SECTION END -->
+
+  <!-- Ticket Chart Section -->
+  <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-xs border border-gray-100" *ngIf="selectedStatType === 'ticket'">
+    <div class="mb-4 sm:mb-6 flex items-center justify-between border-b border-gray-100 pb-3">
+      <h3 class="text-sm sm:text-base font-bold text-gray-800 tracking-tight">Ticket Statistics</h3>
+    </div>
+    <div class="h-[260px] sm:h-[320px] md:h-[420px] w-full">
+      <canvas id="ticketChart" class="w-full h-full"></canvas>
+    </div>
+  </div>
+
+  <!-- Zoom Chart Section -->
+  <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-xs border border-gray-100" *ngIf="selectedStatType === 'zoom'">
+    <div class="mb-4 sm:mb-6 flex items-center justify-between border-b border-gray-100 pb-3">
+      <h3 class="text-sm sm:text-base font-bold text-gray-800 tracking-tight">Zoom Statistics</h3>
+    </div>
+    <div class="h-[260px] sm:h-[320px] md:h-[420px] w-full">
+      <canvas id="zoomChart" class="w-full h-full"></canvas>
+    </div>
+  </div>
+
+  <!-- Agent Chart Section -->
+  <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-xs border border-gray-100" *ngIf="selectedStatType === 'agent'">
+    <div class="mb-4 sm:mb-6 flex items-center justify-between border-b border-gray-100 pb-3">
+      <h3 class="text-sm sm:text-base font-bold text-gray-800 tracking-tight">Agent Assignment Distribution</h3>
+    </div>
+    <div class="h-[260px] sm:h-[320px] md:h-[420px] w-full">
+      <canvas id="agentPieChart" class="w-full h-full"></canvas>
+    </div>
+  </div>
+<!--PMS Chart Section-->
+  <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-xs border border-gray-100" *ngIf="selectedStatType === 'pms'">
+    <div class="mb-4 sm:mb-6 flex items-center justify-between border-b border-gray-100 pb-3">
+      <h3 class="text-sm sm:text-base font-bold text-gray-800 tracking-tight">PMS Requests</h3>
+    </div>
+ <div class="h-[280px] sm:h-[340px] md:h-[460px] w-full" *ngIf="selectedStatType === 'pms'">
+      <canvas id="pmsChart" class="w-full h-full"></canvas>
+    </div>
+  </div>
+
+  <!-- Feedback Stats Section -->
+  <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-xs border border-gray-100" *ngIf="selectedStatType === 'feedback'">
+    <div class="mb-4 sm:mb-6 flex items-center justify-between border-b border-gray-100 pb-3">
+      <h3 class="text-sm sm:text-base font-bold text-gray-800 tracking-tight">
+        Support Agent Performance & Feedback Overview
+      </h3>
+    </div>
+
+    <div class="h-[260px] sm:h-[320px] md:h-[420px] w-full mb-6">
+      <canvas id="feedbackChart" class="w-full h-full"></canvas>
+    </div>
+
+    <div class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xs">
+      <!-- Mobile Layout (< 768px) -->
+      <div class="grid grid-cols-1 divide-y divide-gray-100 md:hidden">
+        <div 
+          *ngFor="let stat of feedbackStats" 
+          class="p-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/50 transition-colors"
+        >
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 uppercase border border-slate-200/60">
+              {{ (stat.SupportAgent || 'U')[0] }}
+            </div>
+            <div class="min-w-0">
+              <p class="font-bold text-xs text-gray-900 truncate capitalize">
+                {{ stat.SupportAgent || 'Unassigned' }}
+              </p>
+              <p class="text-[10px] text-gray-400 font-medium mt-0.5">
+                {{ stat.TotalFeedbacks }} {{ stat.TotalFeedbacks === 1 ? 'Feedback' : 'Feedbacks' }}
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border-1 border-amber-300/60">
+              ★ {{ stat.AvgRating | number:'1.1-2' }}
+            </span>
+            <button
+              (click)="openCommentModal(stat)"
+              class="px-2.5 py-1.5 text-xs font-semibold text-white hover:text-white bg-[#005b36] hover:bg-[#005b36] rounded-lg transition-colors active:scale-95"
+            >
+              View
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="feedbackStats.length === 0" class="py-8 text-center text-xs text-gray-400">
+          No feedback data available for the selected period.
+        </div>
+      </div>
+
+      <!-- Desktop/Tablet Layout (≥ 768px) -->
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm text-gray-600">
+          <thead class="bg-slate-50 text-gray-700 font-semibold border-b border-gray-100 uppercase tracking-wider text-[11px]">
+            <tr>
+              <th class="py-3.5 px-4">Agent</th>
+              <th class="py-3.5 px-4 text-center">Total Feedbacks</th>
+              <th class="py-3.5 px-4 text-center">Avg Rating</th>
+              <th class="py-3.5 px-4 text-center">Response Time</th>
+              <th class="py-3.5 px-4 text-center">Tech Knowledge</th>
+              <th class="py-3.5 px-4 text-center hidden lg:table-cell">Professionalism</th>
+              <th class="py-3.5 px-4 text-center hidden lg:table-cell">Communication</th>
+              <th class="py-3.5 px-4 text-center hidden lg:table-cell">Resolution</th>
+              <th class="py-3.5 px-4 text-center">Comments</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <tr *ngFor="let stat of feedbackStats" class="hover:bg-slate-50/80 transition-colors">
+              <td class="py-3 px-4 font-medium text-gray-900 capitalize">
+                {{ stat.SupportAgent || 'Unassigned' }}
+              </td>
+              <td class="py-3 px-4 text-center font-semibold text-gray-700">
+                {{ stat.TotalFeedbacks }}
+              </td>
+              <td class="py-3 px-4 text-center">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/60">
+                  ★ {{ stat.AvgRating | number:'1.1-2' }}
+                </span>
+              </td>
+              <td class="py-3 px-4 text-center">{{ stat.AvgResponseTime | number:'1.1-2' }}</td>
+              <td class="py-3 px-4 text-center">{{ stat.AvgTechnicalKnowledge | number:'1.1-2' }}</td>
+              <td class="py-3 px-4 text-center hidden lg:table-cell">{{ stat.AvgProfessionalism | number:'1.1-2' }}</td>
+              <td class="py-3 px-4 text-center hidden lg:table-cell">{{ stat.AvgCommunication | number:'1.1-2' }}</td>
+              <td class="py-3 px-4 text-center hidden lg:table-cell">{{ stat.AvgResolution | number:'1.1-2' }}</td>
+              <td class="py-3 px-4 text-center">
+                <button
+                  (click)="openCommentModal(stat)"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white hover:text-white bg-[#005b36] hover:bg-[#005b36] rounded-lg transition-colors"
+                >
+                  View
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="feedbackStats.length === 0">
+              <td colspan="9" class="py-8 text-center text-gray-400">
+                No feedback data available for the selected period.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLA Stats Section -->
+  <div class="space-y-5 sm:space-y-6" *ngIf="selectedStatType === 'sla'">
+    <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-xs border border-gray-100">
+      <div class="mb-4 sm:mb-6 flex items-center justify-between border-b border-gray-100 pb-3">
+        <h3 class="text-sm sm:text-base font-bold text-gray-800 tracking-tight">
+          SLA Compliance by Priority Level
+        </h3>
+      </div>
+      <div class="h-[260px] sm:h-[320px] md:h-[400px] w-full">
+        <canvas id="slaChart" class="w-full h-full"></canvas>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-xs border border-gray-100 overflow-hidden">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="text-sm sm:text-base font-bold text-gray-800 tracking-tight">
+          Priority Compliance Breakdown
+        </h3>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3 md:hidden">
+        <div 
+          *ngFor="let stat of slaStats" 
+          class="p-3.5 bg-slate-50/70 rounded-xl border border-slate-100 flex flex-col gap-2.5"
+        >
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs text-gray-900 tracking-wide uppercase">{{ stat.priority }}</span>
+            <span 
+              class="px-2.5 py-0.5 rounded-full font-bold text-[11px]"
+              [ngClass]="{
+                'bg-emerald-100 text-emerald-800': stat.slaPercentage >= 90,
+                'bg-amber-100 text-amber-800': stat.slaPercentage >= 75 && stat.slaPercentage < 90,
+                'bg-rose-100 text-rose-800': stat.slaPercentage < 75
+              }"
+            >
+              {{ stat.slaPercentage }}%
+            </span>
+          </div>
+
+          <div class="w-full bg-gray-200 h-1.5 rounded-full overflow-hidden">
+            <div 
+              class="h-full rounded-full transition-all duration-500"
+              [ngClass]="{
+                'bg-emerald-500': stat.slaPercentage >= 90,
+                'bg-amber-500': stat.slaPercentage >= 75 && stat.slaPercentage < 90,
+                'bg-rose-500': stat.slaPercentage < 75
+              }"
+              [style.width.%]="stat.slaPercentage"
+            ></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-1 border-t border-gray-200/50 text-center">
+            <div>
+              <div class="text-[10px] uppercase font-semibold text-gray-400">Total</div>
+              <div class="text-xs font-bold text-gray-800">{{ stat.totalResolved }}</div>
+            </div>
+            <div>
+              <div class="text-[10px] uppercase font-semibold text-gray-400">Within</div>
+              <div class="text-xs font-bold text-emerald-600">{{ stat.withinSLA }}</div>
+            </div>
+            <div>
+              <div class="text-[10px] uppercase font-semibold text-gray-400">Beyond</div>
+              <div class="text-xs font-bold text-rose-600">{{ stat.beyondSLA }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="slaStats.length === 0" class="p-6 text-center text-xs text-gray-400">
+          No SLA compliance data found for the selected period.
+        </div>
+      </div>
+
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="bg-gray-50/80 border-b border-gray-100 text-gray-500 font-semibold uppercase tracking-wider text-[11px]">
+              <th class="p-3">Priority Level</th>
+              <th class="p-3 text-center">Total Resolved</th>
+              <th class="p-3 text-center">Within SLA</th>
+              <th class="p-3 text-center">Beyond SLA</th>
+              <th class="p-3 text-center">Compliance Rate</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100 text-gray-700">
+            <tr *ngFor="let stat of slaStats" class="hover:bg-gray-50/80 transition-colors">
+              <td class="p-3 font-semibold text-gray-900">{{ stat.priority }}</td>
+              <td class="p-3 text-center font-bold">{{ stat.totalResolved }}</td>
+              <td class="p-3 text-center font-semibold text-emerald-600">{{ stat.withinSLA }}</td>
+              <td class="p-3 text-center font-semibold text-rose-600">{{ stat.beyondSLA }}</td>
+              <td class="p-3 text-center">
+                <span 
+                  class="px-2.5 py-1 rounded-full font-bold text-[11px]"
+                  [ngClass]="{
+                    'bg-emerald-100 text-emerald-800': stat.slaPercentage >= 90,
+                    'bg-amber-100 text-amber-800': stat.slaPercentage >= 75 && stat.slaPercentage < 90,
+                    'bg-rose-100 text-rose-800': stat.slaPercentage < 75
+                  }"
+                >
+                  {{ stat.slaPercentage }}%
+                </span>
+              </td>
+            </tr>
+            <tr *ngIf="slaStats.length === 0">
+              <td colspan="5" class="p-6 text-center text-gray-400">No SLA compliance data found for the selected period.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COMMENTS MODAL -->
+<div *ngIf="isCommentModalOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs transition-opacity">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-gray-100 transform transition-all">
+    <div class="px-5 py-4 border-b border-gray-300 flex items-center justify-between bg-gray-50/50">
+      <div>
+        <h3 class="text-sm sm:text-base font-bold text-gray-800">Feedback Comments</h3>
+        <p class="text-xs text-gray-500 mt-0.5">Agent: <span class="font-semibold text-gray-700">{{ selectedCommentAgent }}</span></p>
+      </div>
+      <button 
+        (click)="closeCommentModal()" 
+        class="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-1.5 rounded-full transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="p-5 max-h-[60vh] overflow-y-auto space-y-3">
+      <div *ngIf="selectedComments.length > 0; else emptyComments" class="space-y-3">
+        <div 
+          *ngFor="let comment of selectedComments; let idx = index" 
+          class="p-3 bg-gray-50 rounded-xl border-1 border-gray-300 text-xs text-gray-700 leading-relaxed">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="inline-block w-2 h-2 rounded-full bg-[#005b36]"></span>
+            <span class="font-semibold text-gray-500 uppercase text-[10px] tracking-wider">Comment #{{ idx + 1 }}</span>
+          </div>
+          <p class="italic text-gray-800 pl-3">"{{ comment }}"</p>
+        </div>
+      </div>
+
+      <ng-template #emptyComments>
+        <div class="text-center py-6 text-gray-400 text-xs sm:text-sm">
+          No comment details available.
+        </div>
+      </ng-template>
+    </div>
+
+    <div class="px-5 py-3 bg-gray-50 border-t border-gray-100 flex justify-end">
+      <button 
+        (click)="closeCommentModal()" 
+        type="button" 
+        class="px-4 py-1.5 text-xs font-semibold text-gray-700 bg-white border-1 border-gray-300 rounded-xl shadow-xs hover:bg-gray-50 transition-colors">
+        Close
+      </button>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* =========================
+   IMPORTS
+========================= */
+import { Component, OnInit, OnDestroy, computed } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { TicketService } from '../../../../services/UserServices/ticket.service';
+import { AdmZoomScheduleService } from '../../../../services/UserServices/zoom-schedule.service';
+import { FeedbackService } from '../../../../services/UserServices/feedback.service';
+import { Chart, registerables } from 'chart.js';
+import * as XLSX from 'xlsx';
+import { saveAs } from 'file-saver';
+
+import ChartDataLabels from 'chartjs-plugin-datalabels';
+import { PmsRequest, PmsService } from '../../../../services/UserServices/pms.service';
+
+Chart.register(...registerables, ChartDataLabels);
+
+/* =========================
+   INTERFACES
+========================= */
+interface TicketStat {
+  year: number;
+  month: number;
+  day?: number;
+  created: number;
+  closed: number;
+  reopened: number;
+  assigned: number;
+  overdue: number;
+}
+
+interface ZoomStat {
+  year: number;
+  month: number;
+  day?: number;
+  total: number;
+  pending: number;
+  approved: number;
+  completed: number;
+  rejected: number;
+}
+
+interface FeedbackStat {
+  Year: number;
+  Month: number;
+  SupportAgent: string;
+  TotalFeedbacks: number;
+  AvgRating: number;
+  AvgResponseTime: number;
+  AvgTechnicalKnowledge: number;
+  AvgProfessionalism: number;
+  AvgCommunication: number;
+  AvgResolution: number;
+  FeedbackText?: string;
+}
+
+interface SlaStat {
+  priority: string;
+  totalResolved: number;
+  withinSLA: number;
+  beyondSLA: number;
+  slaPercentage: number;
+}
+
+/* =========================
+   CUSTOM CHART.JS PLUGIN
+   Dual-tone chart background area
+========================= */
+const chartBackgroundPlugin = {
+  id: 'customCanvasBackgroundColor',
+  beforeDraw: (chart: any) => {
+    const { ctx, chartArea } = chart;
+    if (!chartArea) return;
+
+    ctx.save();
+
+    // Top light background
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(
+      chartArea.left,
+      chartArea.top,
+      chartArea.width,
+      chartArea.height * 0.5,
+    );
+
+    // Bottom subtle shaded area
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(
+      chartArea.left,
+      chartArea.top + chartArea.height * 0.5,
+      chartArea.width,
+      chartArea.height * 0.5,
+    );
+
+    ctx.restore();
+  },
+};
+
+/* =========================
+   COMPONENT
+========================= */
+@Component({
+  selector: 'app-ito-admin-dashboard',
+  standalone: false,
+  templateUrl: './ito-admin-dashboard.component.html',
+  styleUrl: './ito-admin-dashboard.component.scss',
+})
+export class ItoAdminDashboardComponent implements OnInit, OnDestroy {
+  /* =========================
+     CHARTS
+  ========================= */
+  chart?: Chart;
+  agentChart?: Chart;
+  feedbackChart?: Chart;
+  slaChart?: Chart;
+
+  /* =========================
+     COMMON
+  ========================= */
+  months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+
+  selectedStatType: 'ticket' | 'zoom' | 'agent' | 'feedback' | 'sla' | 'pms' = 'ticket';
+  selectedYear = new Date().getFullYear();
+  availableYears: number[] = [];
+  allYears: number[] = [];
+
+  showFilters = false;
+  fromDate = '';
+  toDate = '';
+  activePreset = ''; 
+  /* =========================
+     TICKET DATA & KPI
+  ========================= */
+  allData: TicketStat[] = [];
+  totalTickets = 0;
+  resolvedTickets = 0;
+  pendingTickets = 0;
+  overdueTickets = 0;
+
+  /* =========================
+     ZOOM DATA & KPI
+  ========================= */
+  zoomData: ZoomStat[] = [];
+  totalZoomCreated = 0;
+  zoomPending = 0;
+  zoomApproved = 0;
+  zoomCompleted = 0;
+  zoomRejected = 0;
+
+  /* =========================
+     FEEDBACK DATA
+  ========================= */
+  feedbackStats: FeedbackStat[] = [];
+
+  /* =========================
+     SLA COMPLIANCE DATA
+  ========================= */
+  slaStats: SlaStat[] = [];
+  overallSlaPercentage = 0;
+  totalSlaResolved = 0;
+  totalWithinSla = 0;
+  totalBeyondSla = 0;
+
+
+  
+  allPmsRequests: PmsRequest[] = [];
+totalPmsRequests = 0;
+pmsPending = 0;
+pmsApproved = 0;
+pmsInProgress = 0;
+pmsCompleted = 0;
+pmsRejectedCancelled = 0;
+pmsChartInstance: Chart | null = null;
+  /* =========================
+     CONSTRUCTOR
+  ========================= */
+  constructor(
+    private ticketService: TicketService,
+    private zoomService: AdmZoomScheduleService,
+    private feedbackService: FeedbackService,
+    private http: HttpClient,
+     private pmsService: PmsService
+  ) {}
+
+  /* =========================
+     LIFECYCLE
+  ========================= */
+  ngOnInit() {
+    this.loadAllYears();
+    this.loadData();
+  }
+
+  ngOnDestroy() {
+    this.destroyChart();
+  }
+
+  loadAllYears(): void {
+    this.ticketService.getTicketStats().subscribe({
+      next: (data: any[]) => {
+        this.allYears = [...new Set(data.map((d) => +d.Year))].sort(
+          (a, b) => b - a,
+        );
+
+        this.availableYears = this.allYears;
+
+        if (
+          !this.availableYears.includes(this.selectedYear) &&
+          this.availableYears.length > 0
+        ) {
+          this.selectedYear = this.availableYears[0];
+        }
+      },
+      error: (err) => console.error('Error loading available years:', err),
+    });
+  }
+
+  /* =========================
+     LOAD DATA SWITCHER
+  ========================= */
+  loadData(): void {
+    this.destroyChart();
+
+    if (this.selectedStatType === 'ticket') {
+      this.ticketService.getTicketStats(this.fromDate, this.toDate).subscribe({
+        next: (data: any[]) => this.processTicketData(data),
+        error: (err) => console.error(err),
+      });
+    } else if (this.selectedStatType === 'zoom') {
+      this.zoomService.getZoomStats(this.fromDate, this.toDate).subscribe({
+        next: (data: any[]) => this.processZoomData(data),
+        error: (err) => console.error(err),
+      });
+    } else if (this.selectedStatType === 'agent') {
+      this.ticketService
+        .getAgentClosingStats(
+          this.fromDate || undefined,
+          this.toDate || undefined,
+          !this.fromDate && !this.toDate ? this.selectedYear : undefined,
+        )
+        .subscribe({
+          next: (data: any[]) => this.renderAgentPieChart(data),
+          error: (err) => console.error(err),
+        });
+    } else if (this.selectedStatType === 'feedback') {
+      this.loadFeedbackStats();
+    } else if (this.selectedStatType === 'sla') {
+      this.loadSlaStats();
+    }
+    // else if (this.selectedStatType === 'pms') {
+    //       this.pmsService.getAllRequests().subscribe({
+    //         next: (data: PmsRequest[]) => this.processPmsData(data),
+    //         error: (err) => console.error('Failed to load PMS stats:', err),
+    //       });
+    //     }
+    else if (this.selectedStatType === 'pms') {
+      // Pass limit and offset to fetch a large enough batch for statistics processing
+      this.pmsService.getAllRequests(500, 0).subscribe({
+        next: (response) => {
+          // ✅ FIXED: Extract .data from the wrapper response object
+          const pmsData = response?.data || [];
+          this.processPmsData(pmsData);
+        },
+        error: (err) => console.error('Failed to load PMS stats:', err),
+      });
+    }
+        
+  }
+  processPmsData(data: PmsRequest[]): void {
+    this.allPmsRequests = data || [];
+
+    const filtered = this.allPmsRequests.filter((req) => {
+      // Filter by DateRequested (when filed) so future scheduled PMS dates aren't hidden by "toDate = today"
+      const rawDate = req.DateRequested || req.PreferredDateTime;
+      if (!rawDate) return true;
+
+      const d = new Date(rawDate);
+      if (isNaN(d.getTime())) return true;
+
+      if (this.selectedYear && d.getFullYear() !== Number(this.selectedYear)) {
+        return false;
+      }
+      if (this.fromDate) {
+        const from = new Date(this.fromDate);
+        from.setHours(0, 0, 0, 0);
+        if (!isNaN(from.getTime()) && d < from) return false;
+      }
+      if (this.toDate) {
+        const to = new Date(this.toDate);
+        to.setHours(23, 59, 59, 999);
+        if (!isNaN(to.getTime()) && d > to) return false;
+      }
+      return true;
+    });this.totalPmsRequests = filtered.length;
+    this.pmsPending = filtered.filter((r) => (r.Status || 'Pending').toLowerCase() === 'pending').length;
+    this.pmsApproved = filtered.filter((r) => (r.Status || '').toLowerCase() === 'approved').length;
+    this.pmsInProgress = filtered.filter((r) => (r.Status || '').toLowerCase() === 'in progress').length;
+    this.pmsCompleted = filtered.filter((r) => (r.Status || '').toLowerCase() === 'completed').length;
+    this.pmsRejectedCancelled = filtered.filter((r) => {
+      const st = (r.Status || '').toLowerCase();
+      return st === 'rejected' || st === 'cancelled';
+    }).length;
+
+    // Wait for *ngIf="selectedStatType === 'pms'" to mount <canvas id="pmsChart">
+    setTimeout(() => this.renderPmsChart(), 50);
+  }
+
+renderPmsChart(): void {
+    const canvas = document.getElementById('pmsChart') as HTMLCanvasElement;
+    if (!canvas) {
+      console.warn('pmsChart canvas not found in DOM');
+      return;
+    }
+
+    const existing = Chart.getChart(canvas);
+    if (existing) {
+      existing.destroy();
+    }
+    if (this.pmsChartInstance) {
+      this.pmsChartInstance.destroy();
+    }
+
+    this.pmsChartInstance = new Chart(canvas, {
+      type: 'bar',
+      data: {
+        labels: ['Pending', 'Approved', 'In Progress', 'Completed', 'Rejected / Cancelled'],
+        datasets: [
+          {
+            label: 'PMS Requests',
+            data: [
+              this.pmsPending,
+              this.pmsApproved,
+              this.pmsInProgress,
+              this.pmsCompleted,
+              this.pmsRejectedCancelled,
+            ],
+            backgroundColor: ['#f59e0b', '#0ea5e9', '#6366f1', '#10b981', '#ef4444'],
+            borderRadius: 8,
+            maxBarThickness: 60,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { precision: 0 },
+          },
+        },
+      },
+    });
+  }
+  /* =========================
+     PROCESS TICKET & ZOOM DATA (DAILY)
+  ========================= */
+  private processTicketData(data: any[]): void {
+    this.allData = data.map((d) => ({
+      year: +d.Year,
+      month: +d.Month,
+      day: +d.Day || +d.DayOfMonth || 1,
+      created: +d.Created || 0,
+      closed: +d.Closed || 0,
+      reopened: +d.TotalReopenEvents || 0,
+      assigned: +d.Assigned || 0,
+      overdue: +d.Overdue || 0,
+    }));
+
+    const dataYears = [...new Set(this.allData.map((d) => d.year))];
+
+    if (!dataYears.includes(this.selectedYear) && dataYears.length > 0) {
+      this.selectedYear = dataYears[0];
+    }
+    if (
+      !this.availableYears.includes(this.selectedYear) &&
+      this.availableYears.length > 0
+    ) {
+      this.selectedYear = this.availableYears[0];
+    }
+
+    this.updateTicketDashboardDaily(this.selectedYear);
+  }
+
+  private processZoomData(data: any[]): void {
+    this.zoomData = data.map((d) => ({
+      year: +d.Year,
+      month: +d.Month,
+      day: +d.Day || +d.DayOfMonth || 1,
+      total: +d.Total || 0,
+      pending: +d.Pending || 0,
+      approved: +d.Approved || 0,
+      completed: +d.Completed || 0,
+      rejected: +d.Rejected || 0,
+    }));
+
+    const dataYears = [...new Set(this.zoomData.map((d) => d.year))];
+
+    if (!dataYears.includes(this.selectedYear) && dataYears.length > 0) {
+      this.selectedYear = dataYears[0];
+    }
+    if (
+      !this.availableYears.includes(this.selectedYear) &&
+      this.availableYears.length > 0
+    ) {
+      this.selectedYear = this.availableYears[0];
+    }
+
+    this.updateZoomDashboardDaily(this.selectedYear);
+  }
+
+  /* =========================
+     FEEDBACK API & PROCESSING
+  ========================= */
+  private loadFeedbackStats(): void {
+    let fromDateParam: string | undefined = this.fromDate || undefined;
+    let toDateParam: string | undefined = this.toDate || undefined;
+
+    if (!fromDateParam && this.selectedYear) {
+      fromDateParam = `${this.selectedYear}-01-01`;
+    }
+    if (!toDateParam && this.selectedYear) {
+      toDateParam = `${this.selectedYear}-12-31`;
+    }
+
+    this.feedbackService
+      .getFeedbackStats(fromDateParam, toDateParam)
+      .subscribe({
+        next: (data) => {
+          this.feedbackStats = data;
+          this.renderFeedbackChart();
+        },
+        error: (err) => console.error('Error fetching feedback stats:', err),
+      });
+  }
+
+  /* =========================
+     SLA API & PROCESSING
+  ========================= */
+  private loadSlaStats(): void {
+    let fromDateParam: string | undefined = this.fromDate || undefined;
+    let toDateParam: string | undefined = this.toDate || undefined;
+
+    if (!fromDateParam && this.selectedYear) {
+      fromDateParam = `${this.selectedYear}-01-01`;
+    }
+    if (!toDateParam && this.selectedYear) {
+      toDateParam = `${this.selectedYear}-12-31`;
+    }
+
+    this.ticketService
+      .getSlaComplianceStats(fromDateParam, toDateParam)
+      .subscribe({
+        next: (data: any[]) => {
+          this.slaStats = (data || []).map((s) => ({
+            priority: s.priority || s.Priority || 'Unknown',
+            totalResolved: Number(s.totalResolved ?? s.TotalResolved ?? 0),
+            withinSLA: Number(s.withinSLA ?? s.WithinSLA ?? 0),
+            beyondSLA: Number(s.beyondSLA ?? s.BeyondSLA ?? 0),
+            slaPercentage: Number(s.slaPercentage ?? s.SlaPercentage ?? 0),
+          }));
+
+          this.totalSlaResolved = this.slaStats.reduce(
+            (sum, s) => sum + s.totalResolved,
+            0,
+          );
+          this.totalWithinSla = this.slaStats.reduce(
+            (sum, s) => sum + s.withinSLA,
+            0,
+          );
+          this.totalBeyondSla = this.slaStats.reduce(
+            (sum, s) => sum + s.beyondSLA,
+            0,
+          );
+
+          this.overallSlaPercentage =
+            this.totalSlaResolved > 0
+              ? Number(
+                  ((this.totalWithinSla / this.totalSlaResolved) * 100).toFixed(
+                    2,
+                  ),
+                )
+              : 0;
+
+          this.renderSlaChart();
+        },
+        error: (err) =>
+          console.error('Error fetching SLA compliance stats:', err),
+      });
+  }
+
+  /* =========================
+     EVENTS
+  ========================= */
+  onYearChange(): void {
+    this.fromDate = `${this.selectedYear}-01-01`;
+    this.toDate = `${this.selectedYear}-12-31`;
+    this.activePreset = '';
+    this.loadData();
+  }
+
+  applyFilters(): void {
+    this.loadData();
+  }
+
+  /* =========================
+     DAILY DASHBOARD CALCULATIONS
+  ========================= */
+  private updateTicketDashboardDaily(year: number): void {
+    const filtered = this.allData.filter((d) => d.year === year);
+    const dailyMap: { [date: string]: any } = {};
+
+    filtered.forEach((d) => {
+      const monthStr = String(d.month).padStart(2, '0');
+      const dayStr = String(d.day || 1).padStart(2, '0');
+      const dateKey = `${monthStr}-${dayStr}-${year}`;
+
+      if (!dailyMap[dateKey]) {
+        dailyMap[dateKey] = {
+          created: 0,
+          closed: 0,
+          reopened: 0,
+          assigned: 0,
+          overdue: 0,
+        };
+      }
+      dailyMap[dateKey].created += d.created;
+      dailyMap[dateKey].closed += d.closed;
+      dailyMap[dateKey].reopened += d.reopened;
+      dailyMap[dateKey].assigned += d.assigned;
+      dailyMap[dateKey].overdue += d.overdue;
+    });
+
+    const dates = Object.keys(dailyMap);
+    const createdArr = dates.map((date) => dailyMap[date].created);
+    const closedArr = dates.map((date) => dailyMap[date].closed);
+    const reopenedArr = dates.map((date) => dailyMap[date].reopened);
+    const assignedArr = dates.map((date) => dailyMap[date].assigned);
+    const overdueArr = dates.map((date) => dailyMap[date].overdue);
+
+    this.totalTickets = createdArr.reduce((a, b) => a + b, 0);
+    this.resolvedTickets = closedArr.reduce((a, b) => a + b, 0);
+    this.pendingTickets = Math.max(this.totalTickets - this.resolvedTickets, 0);
+    this.overdueTickets = overdueArr.reduce((a, b) => a + b, 0);
+
+    this.renderDailyTicketChart(year, dates, {
+      created: createdArr,
+      closed: closedArr,
+      reopened: reopenedArr,
+      assigned: assignedArr,
+      overdue: overdueArr,
+    });
+  }
+
+  private updateZoomDashboardDaily(year: number): void {
+    const filtered = this.zoomData.filter((d) => d.year === year);
+    const dailyMap: { [date: string]: any } = {};
+
+    filtered.forEach((d) => {
+      const monthStr = String(d.month).padStart(2, '0');
+      const dayStr = String(d.day || 1).padStart(2, '0');
+      const dateKey = `${monthStr}-${dayStr}-${year}`;
+
+      if (!dailyMap[dateKey]) {
+        dailyMap[dateKey] = {
+          created: 0,
+          pending: 0,
+          approved: 0,
+          completed: 0,
+          rejected: 0,
+        };
+      }
+      dailyMap[dateKey].created += d.total;
+      dailyMap[dateKey].pending += d.pending;
+      dailyMap[dateKey].approved += d.approved;
+      dailyMap[dateKey].completed += d.completed;
+      dailyMap[dateKey].rejected += d.rejected;
+    });
+
+    const dates = Object.keys(dailyMap);
+    const createdArr = dates.map((date) => dailyMap[date].created);
+    const pendingArr = dates.map((date) => dailyMap[date].pending);
+    const approvedArr = dates.map((date) => dailyMap[date].approved);
+    const completedArr = dates.map((date) => dailyMap[date].completed);
+    const rejectedArr = dates.map((date) => dailyMap[date].rejected);
+
+    this.totalZoomCreated = createdArr.reduce((a, b) => a + b, 0);
+    this.zoomPending = pendingArr.reduce((a, b) => a + b, 0);
+    this.zoomApproved = approvedArr.reduce((a, b) => a + b, 0);
+    this.zoomCompleted = completedArr.reduce((a, b) => a + b, 0);
+    this.zoomRejected = rejectedArr.reduce((a, b) => a + b, 0);
+
+    this.renderDailyZoomChart(year, dates, {
+      created: createdArr,
+      pending: pendingArr,
+      approved: approvedArr,
+      completed: completedArr,
+      rejected: rejectedArr,
+    });
+  }
+
+  /* =========================
+     CHARTS RENDERING
+  ========================= */
+  /* =========================
+     CHARTS RENDERING (CIRCULAR BOTTOM LEGEND)
+  ========================= */
+  private renderDailyTicketChart(
+    year: number,
+    labels: string[],
+    series: any,
+  ): void {
+    this.chart = new Chart('ticketChart', {
+      type: 'line',
+      plugins: [chartBackgroundPlugin],
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Created',
+            data: series.created,
+            borderColor: '#2563eb', // Blue
+            backgroundColor: '#2563eb',
+            tension: 0,
+            borderWidth: 1.5,
+            pointRadius: 4.5,
+            pointHoverRadius: 6,
+          },
+          {
+            label: 'Closed',
+            data: series.closed,
+            borderColor: '#10b981', // Green
+            backgroundColor: '#10b981',
+            tension: 0,
+            borderWidth: 1.5,
+            pointRadius: 4.5,
+            pointHoverRadius: 6,
+          },
+          {
+            label: 'Reopened',
+            data: series.reopened,
+            borderColor: '#ef4444', // Red
+            backgroundColor: '#ef4444',
+            tension: 0,
+            borderWidth: 1.5,
+            pointRadius: 4.5,
+            pointHoverRadius: 6,
+          },
+          {
+            label: 'Assigned',
+            data: series.assigned,
+            borderColor: '#f59e0b', // Orange/Gold
+            backgroundColor: '#f59e0b',
+            tension: 0,
+            borderWidth: 1.5,
+            pointRadius: 4.5,
+            pointHoverRadius: 6,
+          },
+          {
+            label: 'Overdue',
+            data: series.overdue,
+            borderColor: '#8b5cf6', // Purple
+            backgroundColor: '#8b5cf6',
+            tension: 0,
+            borderWidth: 1.5,
+            pointRadius: 4.5,
+            pointHoverRadius: 6,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'bottom',
+            align: 'center',
+            labels: {
+              usePointStyle: true,
+              pointStyle: 'circle',
+              boxWidth: 12,
+              boxHeight: 12,
+              color: '#6b7280', 
+              font: { size: 13, weight: 'normal' },
+              padding: 20,
+            },
+          },
+          title: {
+            display: true,
+            text: `Daily Ticket Statistics (${year})`,
+            font: { size: 16, weight: 'bold' },
+          },
+          tooltip: { backgroundColor: '#111827' },
+          datalabels: {
+            color: '#ffffff',
+            font: {size: 8 },
+          },
+        },
+        scales: {
+          x: {
+            grid: { color: '#cbd5e1', lineWidth: 1 },
+            ticks: {
+              color: '#334155',
+              font: { size: 11, weight: 500 },
+              maxRotation: 0,
+              autoSkip: true,
+              maxTicksLimit: 10,
+            },
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: '#cbd5e1', lineWidth: 1 },
+            ticks: {
+              color: '#334155',
+              font: { size: 11, weight: 500 },
+              precision: 0,
+            },
+          },
+        },
+      },
+    });
+  }
+
+  private renderDailyZoomChart(
+    year: number,
+    labels: string[],
+    series: any,
+  ): void {
+    this.chart = new Chart('zoomChart', {
+      type: 'line',
+      plugins: [chartBackgroundPlugin],
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Created',
+            data: series.created,
+            borderColor: '#2563eb', // Blue
+            backgroundColor: '#2563eb',
+            tension: 0,
+            borderWidth: 1.5,
+            pointRadius: 4.5,
+            pointHoverRadius: 6,
+          },
+          {
+            label: 'Pending',
+            data: series.pending,
+            borderColor: '#f59e0b', // Orange
+            backgroundColor: '#f59e0b',
+            tension: 0,
+            borderWidth: 1.5,
+            pointRadius: 4.5,
+            pointHoverRadius: 6,
+          },
+          {
+            label: 'Approved',
+            data: series.approved,
+            borderColor: '#10b981', // Green
+            backgroundColor: '#10b981',
+            tension: 0,
+            borderWidth: 1.5,
+            pointRadius: 4.5,
+            pointHoverRadius: 6,
+          },
+          {label: 'Completed',
+            data: series.completed,
+            borderColor: '#751011',
+            backgroundColor: '#751011',
+            tension: 0,
+            borderWidth: 1.5,
+            pointRadius: 4.5,
+            pointHoverRadius: 6,
+            },
+          {
+            label: 'Rejected',
+            data: series.rejected,
+            borderColor: '#ef4444', // Red
+            backgroundColor: '#ef4444',
+            tension: 0,
+            borderWidth: 1.5,
+            pointRadius: 4.5,
+            pointHoverRadius: 6,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'bottom',
+            align: 'center',
+            labels: {
+              usePointStyle: true,
+              pointStyle: 'circle',
+              boxWidth: 12,
+              boxHeight: 12,
+              color: '#6b7280', // Gray text color matching the image
+              font: { size: 13, weight: 'normal' },
+              padding: 20,
+            },
+          },
+          title: {
+            display: true,
+            text: `Daily Zoom Statistics (${year})`,
+            font: { size: 16, weight: 'bold' },
+          },
+          tooltip: { backgroundColor: '#111827' },
+          datalabels: {
+            color: '#ffffff',
+            font: {  size: 8 },
+          },
+        },
+        scales: {
+          x: {
+            grid: { color: '#cbd5e1', lineWidth: 1 },
+            ticks: {
+              color: '#334155',
+              font: { size: 11, weight: 500 },
+              maxRotation: 0,
+              autoSkip: true,
+              maxTicksLimit: 10,
+            },
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: '#cbd5e1', lineWidth: 1 },
+            ticks: {
+              color: '#334155',
+              font: { size: 11, weight: 500 },
+              precision: 0,
+            },
+          },
+        },
+      },
+    });
+  }
+
+  private renderAgentPieChart(data: any[]): void {
+    const labels = data.map((d) => d.Agent || 'Unassigned');
+    const values = data.map((d) => +d.ClosedTickets || 0);
+
+    this.agentChart = new Chart('agentPieChart', {
+      type: 'pie',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            data: values,
+            backgroundColor: [
+              '#3b82f6',
+              '#10b981',
+              '#f59e0b',
+              '#ef4444',
+              '#8b5cf6',
+              '#14b8a6',
+              '#f97316',
+            ],
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom' },
+          title: {
+            display: true,
+            text: 'Tickets per Agent',
+            font: { size: 16, weight: 'bold' },
+          },
+          datalabels: {
+            color: '#ffffff',
+            font: {  size: 11 },
+          },
+        },
+      },
+    });
+  }
+
+  private renderFeedbackChart(): void {
+    const agentMap: {
+      [agent: string]: { totalRating: number; count: number };
+    } = {};
+
+    this.feedbackStats.forEach((stat) => {
+      const agent = stat.SupportAgent || 'Unassigned';
+      if (!agentMap[agent]) {
+        agentMap[agent] = { totalRating: 0, count: 0 };
+      }
+      agentMap[agent].totalRating +=
+        Number(stat.AvgRating) * Number(stat.TotalFeedbacks);
+      agentMap[agent].count += Number(stat.TotalFeedbacks);
+    });
+
+    const labels = Object.keys(agentMap);
+    const scores = labels.map((agent) =>
+      Number((agentMap[agent].totalRating / agentMap[agent].count).toFixed(2)),
+    );
+
+    this.feedbackChart = new Chart('feedbackChart', {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Overall Rating (Out of 5)',
+            data: scores,
+            backgroundColor: '#005b36',
+            borderRadius: 6,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { usePointStyle: true } },
+          title: {
+            display: true,
+            text: 'Support Agent Average Overall Performance Rating',
+            font: { size: 16, weight: 'bold' },
+          },
+          datalabels: {
+            color: '#ffffff',
+            font: {  size: 11 },
+          },
+        },
+        scales: {
+          y: { beginAtZero: true, max: 5 },
+          x: { grid: { display: false } },
+        },
+      },
+    });
+  }
+
+  private renderSlaChart(): void {
+    const priorities = this.slaStats.map((s) => s.priority);
+
+    const withinSlaData = this.slaStats.map((s) => {
+      const total = s.withinSLA + s.beyondSLA;
+      return total > 0 ? Number(((s.withinSLA / total) * 100).toFixed(2)) : 0;
+    });
+
+    const beyondSlaData = this.slaStats.map((s) => {
+      const total = s.withinSLA + s.beyondSLA;
+      return total > 0 ? Number(((s.beyondSLA / total) * 100).toFixed(2)) : 0;
+    });
+
+    this.slaChart = new Chart('slaChart', {
+      type: 'bar',
+      data: {
+        labels: priorities,
+        datasets: [
+          {
+            label: 'Resolved Within SLA',
+            data: withinSlaData,
+            backgroundColor: '#1E4D2B', // Green
+            borderRadius: 0,
+          },
+          {
+            label: 'Resolved Beyond SLA',
+            data: beyondSlaData,
+            backgroundColor: '#751011', // Marron
+            borderRadius: 0,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { usePointStyle: true },
+          },
+          title: {
+            display: true,
+            text: 'SLA Compliance by Priority Level',
+            font: { size: 16, weight: 'bold' },
+          },
+          datalabels: {
+            color: '#ffffff',
+            font: {  size: 11 },
+            formatter: (value: number) => `${value}%`,
+          },
+          // Tooltip configuration to display actual total count instead of percentage
+          tooltip: {
+            callbacks: {
+              label: (context) => {
+                const stat = this.slaStats[context.dataIndex];
+                const count =
+                  context.datasetIndex === 0 ? stat.withinSLA : stat.beyondSLA;
+                return `${context.dataset.label}: ${count}`;
+              },
+            },
+          },
+        },
+        scales: {
+          x: {
+            stacked: true,
+            grid: { display: false },
+          },
+          y: {
+            stacked: true,
+            beginAtZero: true,
+            max: 100,
+            ticks: {
+              callback: (value: string | number) => `${value}%`,
+            },
+          },
+        },
+      },
+    });
+  }
+
+  private destroyChart(): void {
+    if (this.chart) {
+      this.chart.destroy();
+      this.chart = undefined;
+    }
+    if (this.agentChart) {
+      this.agentChart.destroy();
+      this.agentChart = undefined;
+    }
+    if (this.feedbackChart) {
+      this.feedbackChart.destroy();
+      this.feedbackChart = undefined;
+    }
+    if (this.slaChart) {
+      this.slaChart.destroy();
+      this.slaChart = undefined;
+    }
+  }
+
+  /* =========================
+     EXPORT EXCEL
+  ========================= */
+  exportToExcel(): void {
+    if (this.selectedStatType === 'ticket') {
+      const exportData = this.allData
+        .filter((d) => d.year === this.selectedYear)
+        .map((d) => ({
+          Year: d.year,
+          Month: this.months[d.month - 1],
+          Day: d.day,
+          Created: d.created,
+          Closed: d.closed,
+          'Reopened (Total Events)': d.reopened,
+          Assigned: d.assigned,
+          Overdue: d.overdue,
+        }));
+
+      if (!exportData.length) return;
+      this.saveExcelBlob(
+        exportData,
+        'Ticket Stats',
+        `Ticket_Stats_${this.selectedYear}.xlsx`,
+      );
+    } else if (this.selectedStatType === 'zoom') {
+      const exportData = this.zoomData
+        .filter((d) => d.year === this.selectedYear)
+        .map((d) => ({
+          Year: d.year,
+          Month: this.months[d.month - 1],
+          Day: d.day,
+          Created: d.total,
+          Pending: d.pending,
+          Approved: d.approved,
+          Completed: d.completed,
+          Rejected: d.rejected,
+        }));
+
+      if (!exportData.length) return;
+      this.saveExcelBlob(
+        exportData,
+        'Zoom Stats',
+        `Zoom_Stats_${this.selectedYear}.xlsx`,
+      );
+    } else if (this.selectedStatType === 'feedback') {
+      if (!this.feedbackStats.length) return;
+      const exportData = this.feedbackStats.map((stat) => ({
+        Year: stat.Year,
+        Month: this.months[stat.Month - 1] || stat.Month,
+        'Support Agent': stat.SupportAgent,
+        'Total Feedbacks': stat.TotalFeedbacks,
+        'Avg Rating': stat.AvgRating,
+        'Avg Response Time': stat.AvgResponseTime,
+        'Avg Technical Knowledge': stat.AvgTechnicalKnowledge,
+        'Avg Professionalism': stat.AvgProfessionalism,
+        'Avg Communication': stat.AvgCommunication,
+        'Avg Resolution': stat.AvgResolution,
+        'Comments / Feedback': stat.FeedbackText || 'No comments', // <--- Added to Excel Export
+      }));
+      this.saveExcelBlob(
+        exportData,
+        'Feedback Stats',
+        `Feedback_Stats_${this.selectedYear}.xlsx`,
+      );
+    } else if (this.selectedStatType === 'sla') {
+      if (!this.slaStats.length) return;
+      const exportData = this.slaStats.map((stat) => ({
+        Priority: stat.priority,
+        'Total Resolved': stat.totalResolved,
+        'Within SLA': stat.withinSLA,
+        'Beyond SLA': stat.beyondSLA,
+        'SLA Compliance (%)': `${stat.slaPercentage}%`,
+      }));
+      this.saveExcelBlob(
+        exportData,
+        'SLA Compliance Stats',
+        `SLA_Compliance_Stats_${this.selectedYear}.xlsx`,
+      );
+    }
+  }
+
+  private saveExcelBlob(
+    data: any[],
+    sheetName: string,
+    fileName: string,
+  ): void {
+    const ws = XLSX.utils.json_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    saveAs(new Blob([buf], { type: 'application/octet-stream' }), fileName);
+  }
+  /* =========================
+   MODAL STATE & METHODS
+========================= */
+  isCommentModalOpen = false;
+  selectedCommentAgent = '';
+  selectedComments: string[] = [];
+
+  openCommentModal(stat: FeedbackStat): void {
+    this.selectedCommentAgent = stat.SupportAgent || 'Unassigned';
+    // Split the GROUP_CONCAT pipe-separated comments into an array
+    if (stat.FeedbackText) {
+      this.selectedComments = stat.FeedbackText.split(' | ').filter(
+        (c) => c.trim() !== '',
+      );
+    } else {
+      this.selectedComments = [];
+    }
+    this.isCommentModalOpen = true;
+  }
+
+  closeCommentModal(): void {
+    this.isCommentModalOpen = false;
+    this.selectedComments = [];
+    this.selectedCommentAgent = '';
+  }
+
+
+
+
+resetFilters(): void {
+  this.fromDate = '';
+  this.toDate = '';
+  this.activePreset = '';
+  this.selectedYear = new Date().getFullYear();
+  this.loadData();
+}
+// <--- 2. Add setPreset and formatDateToString methods here
+setPreset(presetKey: string): void {
+  const today = new Date();
+  let start = new Date();
+  let end = new Date();
+
+  switch (presetKey) {
+    case '7d':
+      start.setDate(today.getDate() - 7);
+      break;
+    case '30d':
+      start.setDate(today.getDate() - 30);
+      break;
+    case 'thisMonth':
+      start = new Date(today.getFullYear(), today.getMonth(), 1);
+      break;
+    case 'ytd':
+      start = new Date(today.getFullYear(), 0, 1);
+      break;
+  }
+
+  this.fromDate = this.formatDateToString(start);
+  this.toDate = this.formatDateToString(end);
+  this.selectedYear = today.getFullYear();
+  this.activePreset = presetKey;
+
+  this.applyFilters();
+}
+
+private formatDateToString(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+  
+}

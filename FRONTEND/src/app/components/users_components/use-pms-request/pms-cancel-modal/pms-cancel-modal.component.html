@@ -1,0 +1,79 @@
+<div
+  #modalOverlay
+  (click)="!isCancelling && closed.emit()"
+  [ngClass]="isOpen && requestToCancel ? 'flex' : 'hidden'"
+  style="z-index: 2147483647;"
+  class="fixed inset-0 items-center justify-center bg-slate-900/50 backdrop-blur-sm p-3 sm:p-4"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="cancelConfirmModalLabel"
+>
+  <div
+    *ngIf="requestToCancel"
+    (click)="$event.stopPropagation()"
+    class="w-full max-w-md bg-white overflow-hidden border-0 rounded-2xl shadow-xl"
+  >
+    <!-- Header -->
+    <div
+      class="bg-rose-950 text-white border-0 px-4 py-3 sm:px-6 sm:py-4 flex items-center justify-between"
+    >
+      <h5
+        class="text-sm sm:text-base font-semibold tracking-wide m-0"
+        id="cancelConfirmModalLabel"
+      >
+        Confirm Cancel
+      </h5>
+      <button
+        type="button"
+        [disabled]="isCancelling"
+        (click)="closed.emit()"
+        class="text-white hover:opacity-80 transition-opacity text-xl sm:text-2xl font-light cursor-pointer leading-none border-0 bg-transparent disabled:opacity-40"
+        aria-label="Close"
+      >
+        <span>&times;</span>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="p-4 sm:p-6 bg-white space-y-3 sm:space-y-4">
+      <p class="text-xs sm:text-sm text-gray-600 m-0">
+        Are you sure you want to cancel this PMS request? This action cannot be reversed.
+      </p>
+
+      <div class="bg-rose-50 border border-rose-100 rounded-xl p-3 sm:p-4 text-xs sm:text-sm space-y-1">
+        <div class="font-bold text-rose-950">
+          {{ requestToCancel.EndUserCustodian }}
+        </div>
+        <div class="text-[11px] text-gray-600 font-medium">
+          {{ requestToCancel.OfficeLocation }}
+          <span class="text-gray-400 mx-1">|</span>
+          {{ requestToCancel.PreferredDateTime | date:'MMM d, y' }} •
+          {{ formatSlotRangeFn(requestToCancel.PreferredDateTime, requestToCancel.Items.length || 1) }}
+        </div>
+        <div class="text-[11px] text-gray-500">
+          {{ requestToCancel.Items.length || 0 }} equipment unit(s) ({{ requestToCancel.Items.length || 0 }} hr(s))
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:py-3.5 flex justify-end gap-2 sm:gap-3 border-t border-gray-100">
+      <button
+        type="button"
+        [disabled]="isCancelling"
+        (click)="closed.emit()"
+        class="inline-flex items-center justify-center rounded-lg bg-white border border-gray-300 px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-semibold text-gray-700 shadow-sm hover:bg-gray-50 transition-colors cursor-pointer disabled:opacity-50"
+      >
+        Keep Request
+      </button>
+      <button
+        type="button"
+        [disabled]="isCancelling"
+        (click)="confirmed.emit()"
+        class="inline-flex items-center justify-center rounded-lg bg-rose-700 px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-semibold text-white shadow-sm hover:bg-rose-800 transition-colors cursor-pointer disabled:opacity-50"
+      >
+        {{ isCancelling ? 'Cancelling...' : 'Yes, Cancel Request' }}
+      </button>
+    </div>
+  </div>
+</div>

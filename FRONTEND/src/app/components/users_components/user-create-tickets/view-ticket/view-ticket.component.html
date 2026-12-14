@@ -1,0 +1,526 @@
+<app-user-header
+  class="sticky top-0 z-[1000] bg-white border-b border-slate-200 block font-['Roboto',_sans-serif]"
+  (filterChanged)="applyFilter($event)"
+></app-user-header>
+
+<div class="container mx-auto px-4 md:px-6 pt-24 sm:pt-24 pb-8 space-y-6 font-['Roboto',_sans-serif]">
+  <!-- Header Card -->
+  <div class="bg-white relative overflow-hidden flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border border-slate-200 px-5 pt-5 pb-4 shrink-0 rounded-xl">
+    <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#7B1113] via-[#7B1113] to-[#014421]"></div>
+
+    <div class="min-w-0 flex-1">
+      <div class="flex items-center gap-2.5">
+        <h1 class="text-lg sm:text-xl text-[#7B1113] font-bold tracking-tight truncate m-0">
+          My Tickets
+        </h1>
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+          {{ showResolved ? 'Resolved' : 'Pending' }}
+        </span>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-500 m-0 mt-1 truncate">
+        Monitor and update your ticket requests
+      </p>
+    </div>
+
+    <!-- Actions & Floating Mobile Controls -->
+    <div class="flex items-center gap-3 shrink-0">
+      <div
+        class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex items-center gap-2 md:static md:z-auto"
+      >
+        <!-- Mobile Page Up Button -->
+        <button
+          *ngIf="showScrollTop"
+          type="button"
+          aria-label="Scroll to top"
+          title="Page Up"
+          (click)="scrollToTop()"
+          class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full !bg-white hover:!bg-slate-100 !text-slate-700 border border-solid !border-slate-300 active:scale-[0.98] transition-all cursor-pointer"
+        >
+          <mat-icon class="!w-5 !h-5 !text-[20px] leading-5">arrow_upward</mat-icon>
+        </button>
+
+        <!-- Hover-Safe Actions Trigger -->
+        <button
+          type="button"
+          [matMenuTriggerFor]="menu"
+          class="inline-flex items-center justify-center !bg-[#014421] hover:!bg-[#013318] active:!bg-[#012913] !text-white rounded-full md:rounded-xl px-4 h-11 md:h-10 border border-solid !border-white/15 md:!border-transparent active:scale-[0.98] md:active:scale-100 transition-colors cursor-pointer"
+        >
+          <mat-icon class="mr-1.5 !text-[18px] !w-[18px] !h-[18px] !inline-flex !items-center !justify-center !w-4 !h-4  ">
+            tune
+          </mat-icon>
+          <span class="font-medium text-xs md:text-sm">Actions</span>
+        </button>
+      </div>
+
+      <mat-menu
+        #menu="matMenu"
+        xPosition="before"
+        yPosition="below"
+        class="custom-professional-menu font-['Roboto',_sans-serif]"
+      >
+        <div class="px-4 py-3 w-72" (click)="$event.stopPropagation()">
+          <p class="text-xs font-bold text-slate-400 uppercase tracking-wider m-0 mb-3">
+            Filter by Assignment Window
+          </p>
+
+          <mat-form-field appearance="outline" class="w-full compact-form-field">
+            <mat-label>From Date</mat-label>
+            <input
+              matInput
+              [matDatepicker]="pickerFrom"
+              [(ngModel)]="filterDate.from"
+            />
+            <mat-datepicker-toggle matSuffix [for]="pickerFrom"></mat-datepicker-toggle>
+            <mat-datepicker #pickerFrom></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="w-full compact-form-field mt-2">
+            <mat-label>To Date</mat-label>
+            <input
+              matInput
+              [matDatepicker]="pickerTo"
+              [(ngModel)]="filterDate.to"
+            />
+            <mat-datepicker-toggle matSuffix [for]="pickerTo"></mat-datepicker-toggle>
+            <mat-datepicker #pickerTo></mat-datepicker>
+          </mat-form-field>
+
+          <div class="flex justify-end gap-2 mt-3 pt-2 border-t border-slate-100">
+            <button
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-medium !text-slate-600 hover:!bg-slate-100 transition-colors cursor-pointer"
+              (click)="clearDateFilter()"
+            >
+              Clear
+            </button>
+            <button
+              type="button"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold !bg-[#014421] hover:!bg-[#013318] !text-white transition-colors cursor-pointer"
+              (click)="applyDateFilter()"
+            >
+              Apply
+            </button>
+          </div>
+        </div>
+
+        <mat-divider class="my-1"></mat-divider>
+
+        <button
+          mat-menu-item
+          type="button"
+          (click)="toggleResolved()"
+          class="!flex items-center"
+        >
+          <mat-icon class="text-slate-600 mr-2">
+            {{ showResolved ? "pending_actions" : "task_alt" }}
+          </mat-icon>
+          <span class="text-slate-700 font-medium text-xs sm:text-sm">
+            {{ showResolved ? "View Pending" : "View Resolved" }}
+          </span>
+        </button>
+
+        <button
+          mat-menu-item
+          type="button"
+          (click)="openDeleteConfirmation()"
+          [disabled]="selection.selected.length === 0"
+          class="!flex items-center text-red-600 disabled:text-slate-400"
+        >
+          <mat-icon
+            class="mr-2"
+            [ngClass]="selection.selected.length > 0 ? 'text-red-600' : 'text-slate-400'"
+          >
+            delete
+          </mat-icon>
+          <span class="font-medium text-xs sm:text-sm">
+            Delete Selected ({{ selection.selected.length }})
+          </span>
+        </button>
+      </mat-menu>
+    </div>
+  </div>
+
+  <!-- TABLE AND CARDS CONTENT -->
+  <div class="content relative min-h-[320px]">
+    <!-- Loading Overlay -->
+    <div
+      *ngIf="isLoading"
+      class="absolute inset-0 z-[60] bg-white/75 backdrop-blur-sm flex flex-col items-center justify-center gap-3 rounded-xl"
+    >
+      <mat-spinner diameter="44" class="[&_circle]:!stroke-[#014421]"></mat-spinner>
+      <span class="text-sm font-medium text-slate-600">Loading tickets...</span>
+    </div>
+
+    <!-- DESKTOP VIEW -->
+    <div class="hidden md:block">
+      <div class="border border-slate-200 rounded-xl bg-white flex flex-col max-h-[calc(100vh-240px)] overflow-hidden">
+        <div class="overflow-auto flex-grow backend-table-scrollbar">
+          <table
+            *ngIf="dataSource.data.length > 0"
+            mat-table
+            [dataSource]="dataSource"
+            matSort
+            class="mat-table w-full border-collapse sticky-header-table"
+          >
+            <!-- Checkbox Column -->
+            <ng-container matColumnDef="select">
+              <th mat-header-cell *matHeaderCellDef class="!bg-slate-50 w-12 !px-3 border-b border-slate-200">
+                <mat-checkbox
+                  (change)="$event ? masterToggle() : null"
+                  [checked]="isAllSelected()"
+                  [indeterminate]="selection.hasValue() && !isAllSelected()"
+                  color="primary"
+                ></mat-checkbox>
+              </th>
+              <td mat-cell *matCellDef="let row" class="!px-3">
+                <mat-checkbox
+                  (click)="$event.stopPropagation()"
+                  (change)="$event ? selection.toggle(row) : null"
+                  [checked]="selection.isSelected(row)"
+                  color="primary"
+                ></mat-checkbox>
+              </td>
+            </ng-container>
+
+            <!-- Chat Column -->
+            <ng-container matColumnDef="Messages">
+              <th mat-header-cell *matHeaderCellDef class="!bg-slate-50 !text-slate-500 !text-[11px] !font-bold !uppercase !tracking-wider w-16 !px-2 text-center border-b border-slate-200">
+                Chat
+              </th>
+              <td mat-cell *matCellDef="let dataItem" class="text-center !px-2">
+                <button
+                  type="button"
+                  (click)="goToChatRoom(dataItem)"
+                  title="Open Chat"
+                  class="relative inline-flex items-center justify-center w-9 h-9 rounded-full !bg-transparent hover:!bg-slate-100 transition-colors cursor-pointer"
+                >
+                  <mat-icon class="text-slate-600 !text-[20px] !w-5 !h-5">forum</mat-icon>
+                  <span
+                    *ngIf="notifCounts[dataItem.TicketId] > 0"
+                    class="absolute -top-0.5 -right-0.5 bg-red-600 rounded-full min-w-[18px] h-[18px] flex items-center justify-center text-[10px] font-bold text-white px-1 border border-white font-sans"
+                  >
+                    {{ notifCounts[dataItem.TicketId] }}
+                  </span>
+                </button>
+              </td>
+            </ng-container>
+
+            <!-- Ticket Number Column -->
+            <ng-container matColumnDef="TicketNumber">
+              <th mat-header-cell *matHeaderCellDef class="!bg-slate-50 !text-slate-500 !text-[11px] !font-bold !uppercase !tracking-wider !px-3.5 whitespace-nowrap border-b border-slate-200">
+                Ticket #
+              </th>
+              <td mat-cell *matCellDef="let dataItem" class="!px-3.5 whitespace-nowrap">
+                <span class="font-mono text-xs font-semibold text-slate-800 bg-slate-100 px-2 py-1 rounded-md border border-slate-200/70">
+                  #{{ dataItem.TicketNumber }}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Request Date Column -->
+            <ng-container matColumnDef="RequestDate">
+              <th mat-header-cell *matHeaderCellDef class="!bg-slate-50 !text-slate-500 !text-[11px] !font-bold !uppercase !tracking-wider !px-3.5 whitespace-nowrap border-b border-slate-200">
+                Request Date
+              </th>
+              <td mat-cell *matCellDef="let dataItem" class="!px-3.5 whitespace-nowrap text-xs font-medium text-slate-700">
+                {{ dataItem.RequestDate }}
+              </td>
+            </ng-container>
+
+            <!-- Help Topic Column -->
+            <ng-container matColumnDef="HelpTopic">
+              <th mat-header-cell *matHeaderCellDef class="!bg-slate-50 !text-slate-500 !text-[11px] !font-bold !uppercase !tracking-wider !px-3.5 border-b border-slate-200">
+                Help Topic
+              </th>
+              <td mat-cell *matCellDef="let dataItem" class="!px-3.5 min-w-[200px] max-w-xs">
+                <p class="text-xs text-slate-800 font-medium line-clamp-2 m-0 leading-relaxed" [title]="dataItem.HelpTopic">
+                  {{ dataItem.HelpTopic }}
+                </p>
+              </td>
+            </ng-container>
+
+            <!-- Priority Column -->
+            <ng-container matColumnDef="PriorityLevel">
+              <th mat-header-cell *matHeaderCellDef class="!bg-slate-50 !text-slate-500 !text-[11px] !font-bold !uppercase !tracking-wider !px-3.5 whitespace-nowrap border-b border-slate-200">
+                Priority
+              </th>
+              <td mat-cell *matCellDef="let dataItem" class="!px-3.5 whitespace-nowrap">
+                <span
+                  class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold"
+                  [ngClass]="{
+                    'bg-emerald-50 text-emerald-700 border border-emerald-200/80': dataItem.PriorityLevel === 'Low',
+                    'bg-amber-50 text-amber-700 border border-amber-200/80': dataItem.PriorityLevel === 'Medium',
+                    'bg-rose-50 text-rose-700 border border-rose-200/80': dataItem.PriorityLevel === 'High'
+                  }"
+                >
+                  <span
+                    class="w-1.5 h-1.5 rounded-full"
+                    [ngClass]="{
+                      'bg-emerald-500': dataItem.PriorityLevel === 'Low',
+                      'bg-amber-500': dataItem.PriorityLevel === 'Medium',
+                      'bg-rose-500': dataItem.PriorityLevel === 'High'
+                    }"
+                  ></span>
+                  {{ dataItem.PriorityLevel }}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Status Column -->
+            <ng-container matColumnDef="CurrentStatus">
+              <th mat-header-cell *matHeaderCellDef class="!bg-slate-50 !text-slate-500 !text-[11px] !font-bold !uppercase !tracking-wider !px-3.5 whitespace-nowrap border-b border-slate-200">
+                Status
+              </th>
+              <td mat-cell *matCellDef="let dataItem" class="!px-3.5 whitespace-nowrap">
+                <span
+                  class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border"
+                  [ngClass]="{
+                    'bg-orange-50 text-orange-700 border-orange-200': dataItem.CurrentStatus === 'Pending',
+                    'bg-emerald-50 text-emerald-700 border-emerald-200': dataItem.CurrentStatus === 'Resolved',
+                    'bg-blue-50 text-blue-700 border-blue-200': dataItem.CurrentStatus === 'Reopened'
+                  }"
+                >
+                  {{ dataItem.CurrentStatus }}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Row Actions Column -->
+            <ng-container matColumnDef="Actions">
+              <th mat-header-cell *matHeaderCellDef class="!bg-slate-50 !text-slate-500 !text-[11px] !font-bold !uppercase !tracking-wider !px-4 text-right whitespace-nowrap border-b border-slate-200">
+                Actions
+              </th>
+              <td mat-cell *matCellDef="let dataItem" class="!py-2.5 !px-4 whitespace-nowrap text-right">
+                <div class="inline-flex items-center justify-end gap-2">
+                  <!-- View Button -->
+                  <button
+                    type="button"
+                    (click)="openTicketDetails(dataItem)"
+                    class="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-solid !border-slate-300 !text-slate-700 !bg-white hover:!border-[#7B1113] hover:!text-[#7B1113] hover:!bg-[#7B1113]/5 transition-colors cursor-pointer"
+                  >
+                    <mat-icon class="!w-3.5 !h-3.5 !text-[14px] leading-none">visibility</mat-icon>
+                    <span>View</span>
+                  </button>
+
+                  <!-- Reopen Button -->
+                  <button
+                    type="button"
+                    *ngIf="dataItem.CurrentStatus === 'Resolved'"
+                    (click)="openReopenConfirmation(dataItem)"
+                    class="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold !bg-[#014421] hover:!bg-[#013318] !text-white transition-colors cursor-pointer"
+                  >
+                    <mat-icon class="!w-3.5 !h-3.5 !text-[15px] leading-none">refresh</mat-icon>
+                    <span>Reopen</span>
+                  </button>
+                </div>
+                <p class="m-0 mt-1 italic text-slate-400 text-[11px]" *ngIf="dataItem.CurrentStatus === 'Pending'">
+                  Waiting for agent's response
+                </p>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true" class="h-11 z-20"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns" class="hover:bg-slate-50/90 transition-colors border-b border-slate-100 last:border-b-0"></tr>
+          </table>
+
+          <!-- Desktop Empty State -->
+          <div *ngIf="dataSource.data.length === 0 && !isLoading" class="flex flex-col items-center justify-center py-16 px-4 text-center">
+            <div class="w-14 h-14 rounded-full bg-slate-50 border border-slate-200/70 flex items-center justify-center text-slate-400 mb-3">
+              <mat-icon class="!w-7 !h-7 !text-[28px] leading-7">assignment_late</mat-icon>
+            </div>
+            <h3 class="text-base font-bold text-slate-800 m-0">No Tickets Found</h3>
+            <p class="text-xs sm:text-sm text-slate-500 max-w-md m-0 mt-1">
+              {{ showResolved ? "You don't have any resolved tickets right now." : "You have no active pending requests." }}
+            </p>
+          </div>
+        </div>
+
+        <mat-paginator [pageSizeOptions]="[5, 10, 25]" showFirstLastButtons class="border-t border-slate-200 !bg-slate-50/50"></mat-paginator>
+      </div>
+    </div>
+
+    <!-- Mobile View List -->
+    <div class="block md:hidden space-y-3.5">
+      <ng-container *ngIf="dataSource.filteredData.length > 0 && !isLoading">
+        <div
+          *ngFor="let dataItem of dataSource.filteredData"
+          class="bg-white rounded-xl p-4 border border-slate-200 space-y-3"
+        >
+          <div class="flex justify-between items-start gap-3 pb-2.5 border-b border-slate-100">
+            <div>
+              <span class="font-mono text-xs font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded">
+                #{{ dataItem.TicketNumber }}
+              </span>
+              <div class="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
+                <mat-icon class="!w-3.5 !h-3.5 !text-[13px] leading-none text-slate-400">calendar_today</mat-icon>
+                {{ dataItem.RequestDate }}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              (click)="goToChatRoom(dataItem)"
+              class="relative inline-flex items-center justify-center w-9 h-9 rounded-full !bg-slate-50 hover:!bg-slate-100 border border-slate-200/70 transition-colors cursor-pointer"
+            >
+              <mat-icon class="text-slate-600 !text-[19px] !w-5 !h-5">forum</mat-icon>
+              <span
+                *ngIf="dataItem.MessageCount > 0"
+                class="absolute -top-1 -right-1 bg-red-600 rounded-full min-w-[18px] h-[18px] flex items-center justify-center text-[10px] font-bold text-white px-1 border border-white"
+              >
+                {{ dataItem.MessageCount }}
+              </span>
+            </button>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <div>
+              <span class="font-semibold text-slate-400 block text-[11px] uppercase tracking-wider mb-0.5">
+                Topic
+              </span>
+              <span class="text-slate-800 font-medium leading-snug block">{{ dataItem.HelpTopic }}</span>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <span
+                class="px-2.5 py-0.5 rounded-full text-xs font-semibold"
+                [ngClass]="{
+                  'bg-emerald-50 text-emerald-700 border border-emerald-200': dataItem.PriorityLevel === 'Low',
+                  'bg-amber-50 text-amber-700 border border-amber-200': dataItem.PriorityLevel === 'Medium',
+                  'bg-rose-50 text-rose-700 border border-rose-200': dataItem.PriorityLevel === 'High'
+                }"
+              >
+                {{ dataItem.PriorityLevel }} Priority
+              </span>
+              <span
+                class="px-2.5 py-0.5 rounded-full text-xs font-semibold"
+                [ngClass]="{
+                  'bg-orange-50 text-orange-800 border border-orange-200': dataItem.CurrentStatus === 'Pending',
+                  'bg-emerald-50 text-emerald-800 border border-emerald-200': dataItem.CurrentStatus === 'Resolved',
+                  'bg-blue-50 text-blue-700 border border-blue-200': dataItem.CurrentStatus === 'Reopened'
+                }"
+              >
+                {{ dataItem.CurrentStatus }}
+              </span>
+            </div>
+
+            <p class="m-0 italic text-slate-400 text-[11px] pt-0.5" *ngIf="dataItem.CurrentStatus === 'Pending'">
+              Waiting for agent's response
+            </p>
+          </div>
+
+          <!-- Mobile Card Actions -->
+          <div class="flex gap-2 pt-3 border-t border-slate-100">
+            <button
+              type="button"
+              (click)="openTicketDetails(dataItem)"
+              class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border border-solid !border-slate-300 !text-slate-700 !bg-white hover:!border-[#7B1113] hover:!text-[#7B1113] transition-colors cursor-pointer"
+            >
+              <mat-icon class="!w-4 !h-4 !text-[15px] leading-none">visibility</mat-icon>
+              <span>View</span>
+            </button>
+
+            <button
+              type="button"
+              *ngIf="dataItem.CurrentStatus === 'Resolved'"
+              (click)="openReopenConfirmation(dataItem)"
+              class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold !bg-[#014421] hover:!bg-[#013318] !text-white transition-colors cursor-pointer"
+            >
+              <mat-icon class="!w-4 !h-4 !text-[15px] leading-none">refresh</mat-icon>
+              <span>Reopen</span>
+            </button>
+
+            <button
+              type="button"
+              *ngIf="dataItem.CurrentStatus === 'Reopened'"
+              (click)="openRevertConfirmation(dataItem)"
+              class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold !bg-[#7B1113] hover:!bg-[#5e0d0f] !text-white transition-colors cursor-pointer"
+            >
+              <mat-icon class="!w-4 !h-4 !text-[15px] leading-none">undo</mat-icon>
+              <span>Revert</span>
+            </button>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Mobile Empty State -->
+      <div *ngIf="dataSource.filteredData.length === 0 && !isLoading" class="bg-white rounded-xl p-10 border border-slate-200 text-center">
+        <div class="w-12 h-12 rounded-full bg-slate-50 border border-slate-200/70 flex items-center justify-center text-slate-400 mx-auto mb-3">
+          <mat-icon class="!w-6 !h-6 !text-[24px] leading-6">assignment_late</mat-icon>
+        </div>
+        <h3 class="text-sm font-bold text-slate-800 m-0">No Tickets Found</h3>
+        <p class="text-xs text-slate-500 m-0 mt-1">
+          {{ showResolved ? "You don't have any resolved tickets right now." : "You have no active pending tickets." }}
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DIALOG OVERLAY: DELETE TICKETS (UP Maroon) -->
+<div *ngIf="isConfirmingDelete" class="fixed inset-0 z-[2000] overflow-y-auto flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fade-in">
+  <div class="bg-white rounded-2xl border border-slate-100 max-w-md w-full overflow-hidden transform scale-100 transition-all">
+    <div class="p-6">
+      <div class="flex items-start gap-4">
+        <div class="w-10 h-10 rounded-full bg-[#7B1113]/10 flex items-center justify-center text-[#7B1113] flex-shrink-0">
+          <mat-icon class="w-6 h-6 flex items-center justify-center text-[24px]">delete_sweep</mat-icon>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 m-0">Delete Tickets</h3>
+          <p class="text-sm text-slate-500 m-0 mt-2 leading-relaxed">
+            Are you sure you want to delete <span class="font-semibold text-slate-800">{{ selection.selected.length }} ticket(s)</span> and all associated chat history? This action is permanent.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer bg-gray-50 px-4 py-3 sm:px-6 sm:py-3.5 flex justify-end gap-2 sm:gap-3 border-t border-gray-100">
+      <button type="button" class="inline-flex items-center justify-center rounded-lg !bg-white border border-solid !border-gray-300 px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-semibold !text-gray-700 hover:!bg-gray-50 transition-colors cursor-pointer" (click)="closeDeleteConfirmation()">Keep Tickets</button>
+      <button type="button" class="inline-flex items-center justify-center rounded-lg !bg-[#7B1113] px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-semibold !text-white hover:!bg-[#5e0d0f] transition-colors cursor-pointer" (click)="confirmDelete()">Delete Tickets</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DIALOG OVERLAY: REOPEN TICKET (UP Forest Green) -->
+<div *ngIf="isConfirmingReopen" class="fixed inset-0 z-[2000] overflow-y-auto flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fade-in">
+  <div class="bg-white rounded-2xl border border-slate-100 max-w-md w-full overflow-hidden transform scale-100 transition-all">
+    <div class="p-6">
+      <div class="flex items-start gap-4">
+        <div class="w-10 h-10 rounded-full bg-[#014421]/10 flex items-center justify-center text-[#014421] flex-shrink-0">
+          <mat-icon class="w-6 h-6 flex items-center justify-center text-[24px]">history</mat-icon>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 m-0">Reopen Ticket</h3>
+          <p class="text-sm text-slate-500 m-0 mt-2 leading-relaxed">
+            Are you sure you want to reopen ticket <span class="font-semibold text-slate-800">#{{ activeTicketContext?.TicketNumber }}</span>?
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer bg-gray-50 px-4 py-3 sm:px-6 sm:py-3.5 flex justify-end gap-2 sm:gap-3 border-t border-gray-100">
+      <button type="button" class="inline-flex items-center justify-center rounded-lg !bg-white border border-solid !border-gray-300 px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-semibold !text-gray-700 hover:!bg-gray-50 transition-colors cursor-pointer" (click)="closeReopenConfirmation()">Cancel</button>
+      <button type="button" class="inline-flex items-center justify-center rounded-lg !bg-[#014421] px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-semibold !text-white hover:!bg-[#013318] transition-colors cursor-pointer" (click)="confirmReopen()">Reopen Ticket</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DIALOG OVERLAY: REVERT TICKET (UP Maroon) -->
+<div *ngIf="isConfirmingRevert" class="fixed inset-0 z-[2000] overflow-y-auto flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fade-in">
+  <div class="bg-white rounded-2xl border border-slate-100 max-w-md w-full overflow-hidden transform scale-100 transition-all">
+    <div class="p-6">
+      <div class="flex items-start gap-4">
+        <div class="w-10 h-10 rounded-full bg-[#7B1113]/10 flex items-center justify-center text-[#7B1113] flex-shrink-0">
+          <mat-icon class="w-6 h-6 flex items-center justify-center text-[24px]">undo</mat-icon>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 m-0">Revert Status</h3>
+          <p class="text-sm text-slate-500 m-0 mt-2 leading-relaxed">
+            Are you sure you want to revert ticket <span class="font-semibold text-slate-800">#{{ activeTicketContext?.TicketNumber }}</span> back to Pending status?
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer bg-gray-50 px-4 py-3 sm:px-6 sm:py-3.5 flex justify-end gap-2 sm:gap-3 border-t border-gray-100">
+      <button type="button" class="inline-flex items-center justify-center rounded-lg !bg-white border border-solid !border-gray-300 px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-semibold !text-gray-700 hover:!bg-gray-50 transition-colors cursor-pointer" (click)="closeRevertConfirmation()">Cancel</button>
+      <button type="button" class="inline-flex items-center justify-center rounded-lg !bg-[#7B1113] px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-semibold !text-white hover:!bg-[#5e0d0f] transition-colors cursor-pointer" (click)="confirmRevert()">Revert Status</button>
+    </div>
+  </div>
+</div>

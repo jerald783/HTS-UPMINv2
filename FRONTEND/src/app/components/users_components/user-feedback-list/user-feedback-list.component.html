@@ -1,0 +1,346 @@
+<div class="relative min-h-screen bg-[#f8fafc] text-gray-900 px-4 pt-10 pb-16 font-sans">
+  <div
+    *ngIf="isLoading"
+    class="absolute inset-0 z-[60] bg-white/70 backdrop-blur-sm flex flex-col items-center justify-center gap-3"
+  >
+    <mat-spinner diameter="50" class="[&_circle]:!stroke-green-600"></mat-spinner>
+    <span class="text-sm font-medium text-slate-600">Loading Feedbacks...</span>
+  </div>
+
+  <div class="max-w-6xl mx-auto flex flex-col">
+    <!-- Header & Search -->
+    <div class="bg-white relative overflow-hidden flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border border-slate-300 px-4 sm:px-5 pt-5 pb-4 mb-6 shrink-0 rounded-xl shadow-xs">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#7B1113] via-[#7B1113] to-[#014421]"></div>
+
+      <div class="min-w-0">
+        <h1 class="text-base sm:text-xl text-[#7B1113] font-bold tracking-tight truncate m-0">
+          Technical Support Feedbacks
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-500 m-0 mt-0.5 truncate">
+          View and review submitted feedback records.
+        </p>
+      </div>
+
+      <div class="relative w-full sm:w-72 shrink-0">
+        <input
+          type="text"
+          aria-label="Search feedback records"
+          [(ngModel)]="searchTerm"
+          (input)="filterFeedback()"
+          placeholder="Search by ticket, name, agent..."
+          class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-medium text-slate-700 placeholder:text-slate-400 hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-[#7B1113]/20 focus:border-[#7B1113] transition-all"
+        />
+        <svg
+          class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+          />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="bg-white rounded-t-2xl border-x border-t border-slate-300/80 shadow-xs overflow-hidden">
+      <div class="overflow-x-auto">
+        <table mat-table [dataSource]="dataSource" class="w-full text-left text-sm">
+          <!-- Ticket # -->
+          <ng-container matColumnDef="TicketNumber">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="!bg-slate-50/80 !text-slate-600 !font-semibold !text-xs !uppercase !tracking-wider !py-3.5 !px-4 !border-b !border-slate-300"
+            >
+              Ticket #
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let item"
+              class="!py-3.5 !px-4 !border-b !border-slate-200 font-bold text-[#800000]"
+            >
+              {{ item.TicketNumber }}
+            </td>
+          </ng-container>
+
+          <!-- Customer Name -->
+          <ng-container matColumnDef="FullName">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="!bg-slate-50/80 !text-slate-600 !font-semibold !text-xs !uppercase !tracking-wider !py-3.5 !px-4 !border-b !border-slate-300"
+            >
+              Customer Name
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let item"
+              class="!py-3.5 !px-4 !border-b !border-slate-200 text-slate-700"
+            >
+              {{ item.FullName }}
+            </td>
+          </ng-container>
+
+          <!-- Support Agent -->
+          <ng-container matColumnDef="SupportAgent">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="!bg-slate-50/80 !text-slate-600 !font-semibold !text-xs !uppercase !tracking-wider !py-3.5 !px-4 !border-b !border-slate-300"
+            >
+              Support Agent
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let item"
+              class="!py-3.5 !px-4 !border-b !border-slate-200 text-slate-700"
+            >
+              {{ item.SupportAgent }}
+            </td>
+          </ng-container>
+
+          <!-- Date -->
+          <ng-container matColumnDef="DateRequested">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="!bg-slate-50/80 !text-slate-600 !font-semibold !text-xs !uppercase !tracking-wider !py-3.5 !px-4 !border-b !border-slate-300"
+            >
+              Date
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let item"
+              class="!py-3.5 !px-4 !border-b !border-slate-200 text-slate-700"
+            >
+              {{ item.DateRequested | date:'mediumDate' }}
+            </td>
+          </ng-container>
+
+          <!-- Rating -->
+          <ng-container matColumnDef="Rating">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="!bg-slate-50/80 !text-slate-600 !font-semibold !text-xs !uppercase !tracking-wider !py-3.5 !px-4 !border-b !border-slate-300"
+            >
+              Rating
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let item"
+              class="!py-3.5 !px-4 !border-b !border-slate-200"
+            >
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+                ★ {{ item.Rating }}/5
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Action -->
+          <ng-container matColumnDef="Action">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="!bg-slate-50/80 !text-slate-600 !font-semibold !text-xs !uppercase !tracking-wider !py-3.5 !px-4 !border-b !border-slate-300 text-center"
+            >
+              Action
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let item"
+              class="!py-3.5 !px-4 !border-b !border-slate-200 text-center"
+            >
+              <button
+                (click)="viewFeedback(item)"
+                class="px-4 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#800000] hover:bg-[#660000] transition-all cursor-pointer"
+              >
+                View Form
+              </button>
+            </td>
+          </ng-container>
+
+          <tr
+            mat-header-row
+            *matHeaderRowDef="displayedColumns"
+            class="sticky top-0 z-10"
+          ></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns"
+            class="hover:bg-slate-50 transition-colors"
+          ></tr>
+          <tr *matNoDataRow>
+            <td [attr.colspan]="displayedColumns.length" class="p-8 text-center text-gray-400">
+              No feedback records found.
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Table Paginator -->
+    <div class="bg-white rounded-b-2xl border-x border-b border-slate-300/80 shadow-xs shrink-0 z-20 overflow-hidden">
+      <mat-paginator
+        [pageSizeOptions]="[5, 10, 25]"
+        showFirstLastButtons
+        class="!bg-transparent"
+      ></mat-paginator>
+    </div>
+  </div>
+
+  <!-- VIEW FEEDBACK MODAL -->
+  <div *ngIf="selectedFeedback" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex justify-center items-start overflow-y-auto p-4 pt-10">
+    <div class="w-full max-w-4xl bg-white rounded-2xl p-6 sm:p-10 shadow-2xl border border-slate-300 relative my-8">
+      
+      <!-- Close Button -->
+      <button
+        (click)="closeModal()"
+        class="absolute top-6 right-6 text-slate-400 hover:text-slate-600 text-xl font-bold w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 transition-all"
+      >
+        ✕
+      </button>
+
+      <!-- Form Title -->
+      <div class="border-b border-slate-200 pb-6 mb-8">
+        <h2 class="text-2xl font-bold tracking-tight text-[#4d0000]">
+          Feedback Details — Ticket #{{ selectedFeedback.TicketNumber }}
+        </h2>
+        <p class="text-sm text-gray-500 mt-1">Submitted on {{ selectedFeedback.DateRequested | date:'longDate' }}</p>
+      </div>
+
+      <!-- Header Info -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+        <div class="flex flex-col">
+          <label class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Company Name</label>
+          <input type="text" [value]="selectedFeedback.CompanyName || 'N/A'" readonly class="w-full border border-slate-300 bg-gray-50 rounded-lg p-3 text-sm" />
+        </div>
+
+        <div class="flex flex-col">
+          <label class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Requested Date</label>
+          <input type="text" [value]="selectedFeedback.DateRequested | date:'yyyy-MM-dd'" readonly class="w-full border border-slate-300 bg-gray-50 rounded-lg p-3 text-sm" />
+        </div>
+
+        <div class="flex flex-col">
+          <label class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Ticket Number</label>
+          <input type="text" [value]="selectedFeedback.TicketNumber" readonly class="w-full border border-slate-300 bg-gray-50 font-bold text-[#800000] rounded-lg p-3 text-sm" />
+        </div>
+      </div>
+
+      <!-- Customer Info -->
+      <div class="mb-10">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-[#4d0000] mb-4 pb-2 border-b border-slate-300">Customer Information</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+          <div class="flex flex-col">
+            <label class="text-xs font-medium text-gray-600 mb-1.5">Full Name</label>
+            <input type="text" [value]="selectedFeedback.FullName" readonly class="w-full border border-slate-300 bg-gray-50 rounded-lg p-3 text-sm" />
+          </div>
+          <div class="flex flex-col">
+            <label class="text-xs font-medium text-gray-600 mb-1.5">Email Address</label>
+            <input type="text" [value]="selectedFeedback.Email" readonly class="w-full border border-slate-300 bg-gray-50 rounded-lg p-3 text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="flex flex-col">
+            <label class="text-xs font-medium text-gray-600 mb-1.5">Phone</label>
+            <input type="text" [value]="selectedFeedback.Phone || 'N/A'" readonly class="w-full border border-slate-300 bg-gray-50 rounded-lg p-3 text-sm" />
+          </div>
+          <div class="flex flex-col">
+            <label class="text-xs font-medium text-gray-600 mb-1.5">Unit / Program</label>
+            <input type="text" [value]="selectedFeedback.Unit" readonly class="w-full border border-slate-300 bg-gray-50 rounded-lg p-3 text-sm" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Support Details -->
+      <div class="mb-10">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-[#4d0000] mb-4 pb-2 border-b border-slate-300">Support Details</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+          <div class="flex flex-col">
+            <label class="text-xs font-medium text-gray-600 mb-1.5">Support Agent Email</label>
+            <input type="text" [value]="selectedFeedback.SupportAgent" readonly class="w-full border border-slate-300 bg-gray-50 rounded-lg p-3 text-sm" />
+          </div>
+          <div class="flex flex-col">
+            <label class="text-xs font-medium text-gray-600 mb-1.5">Date Resolved</label>
+            <input type="text" [value]="selectedFeedback.DateResolved | date:'yyyy-MM-dd'" readonly class="w-full border border-slate-300 bg-gray-50 rounded-lg p-3 text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+          <div class="flex flex-col">
+            <label class="text-xs font-medium text-gray-600 mb-1.5">Issue Type</label>
+            <input type="text" [value]="selectedFeedback.IssueType" readonly class="w-full border border-slate-300 bg-gray-50 rounded-lg p-3 text-sm" />
+          </div>
+          <div class="flex flex-col">
+            <label class="text-xs font-medium text-gray-600 mb-1.5">Support Channel</label>
+            <input type="text" [value]="selectedFeedback.SupportChannel" readonly class="w-full border border-slate-300 bg-gray-50 rounded-lg p-3 text-sm" />
+          </div>
+        </div>
+
+        <!-- Rating -->
+        <div class="mb-8 p-4 bg-amber-50/50 border border-amber-200 rounded-xl">
+          <label class="text-xs font-medium text-gray-600 block mb-1">Overall Satisfaction Rating</label>
+          <div class="text-lg font-bold text-amber-700">★ {{ selectedFeedback.Rating }} / 5</div>
+        </div>
+
+        <!-- Performance Breakdown Table -->
+        <div class="mb-8">
+          <label class="text-xs font-medium text-gray-600 block mb-3">Detailed Performance Breakdown</label>
+          <div class="overflow-x-auto rounded-xl border border-slate-300">
+            <table class="w-full text-xs sm:text-sm text-center bg-white border-collapse">
+              <thead>
+                <tr class="bg-gray-50 border-b border-slate-300 text-gray-600 font-semibold">
+                  <th class="p-3 text-left">Criteria</th>
+                  <th class="p-3">Rating Given</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100 text-gray-700 text-left">
+                <tr><td class="p-3 font-medium">Response Time</td><td class="p-3 font-semibold text-[#800000]">{{ selectedFeedback.ResponseTime }}</td></tr>
+                <tr><td class="p-3 font-medium">Technical Knowledge</td><td class="p-3 font-semibold text-[#800000]">{{ selectedFeedback.TechnicalKnowledge }}</td></tr>
+                <tr><td class="p-3 font-medium">Professionalism</td><td class="p-3 font-semibold text-[#800000]">{{ selectedFeedback.Professionalism }}</td></tr>
+                <tr><td class="p-3 font-medium">Communication</td><td class="p-3 font-semibold text-[#800000]">{{ selectedFeedback.Communication }}</td></tr>
+                <tr><td class="p-3 font-medium">Resolution Effectiveness</td><td class="p-3 font-semibold text-[#800000]">{{ selectedFeedback.Resolution }}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Comments -->
+        <div class="flex flex-col mb-8">
+          <label class="text-xs font-medium text-gray-600 mb-1.5">Feedback / Comments</label>
+          <textarea rows="3" readonly class="w-full border border-slate-300 bg-gray-50 rounded-lg p-3 text-sm resize-none">{{ selectedFeedback.FeedbackText || 'No comments provided.' }}</textarea>
+        </div>
+
+        <!-- Saved Electronic Signature Display -->
+        <div class="p-4 sm:p-5 rounded-xl border border-slate-300 bg-slate-50 mb-8">
+          <label class="text-xs font-medium text-gray-600 block mb-2">Customer Signature</label>
+          <img
+            *ngIf="selectedFeedback.Signature"
+            [src]="selectedFeedback.Signature"
+            alt="Customer Signature"
+            class="w-full rounded-lg border border-slate-300 bg-white max-h-[160px] object-contain p-2"
+          />
+          <span *ngIf="!selectedFeedback.Signature" class="text-xs text-slate-400 italic">No signature recorded</span>
+        </div>
+      </div>
+
+      <!-- Close Action -->
+      <div class="border-t border-slate-300 pt-4 flex justify-end">
+        <button
+          (click)="closeModal()"
+          class="px-6 py-2.5 rounded-lg text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-all"
+        >
+          Close Preview
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

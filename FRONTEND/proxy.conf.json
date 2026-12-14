@@ -1,0 +1,15 @@
+{
+  "/api": {
+    "target": "https://1v7jjwjc-5000.asse.devtunnels.ms",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/hubs/notification": {
+    "target": "https://1v7jjwjc-5000.asse.devtunnels.ms",
+    "secure": false,
+    "changeOrigin": true,
+    "ws": true,
+    "logLevel": "debug"
+  }
+}
